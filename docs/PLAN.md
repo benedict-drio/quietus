@@ -19,7 +19,7 @@ Track: **Set It and Forget It** (one track per build). Judging: Execution, Integ
 - [x] Thesis and name: done when internal/THESIS.md holds the claim, the break test and the name check (D-002)
 - [x] Spike the riskiest dependency: done when a Reactive callback is delivered to a 7702-delegated EOA on testnet with hashes (E-001)
 - [x] Foundation: done when AGENTS.md, docs/*, clock and CI exist and the cold-start test passes
-- [ ] GitHub repo + Vercel production deploy of the current app: done when the production URL serves the thesis h1 and `ui-audit.mjs` on it has no FAIL lines (needs the user's go-ahead on repo visibility)
+- [x] GitHub repo + Vercel production deploy of the current app: done when the production URL serves the thesis h1 and `ui-audit.mjs` on it has no FAIL lines (E-002, D-005)
 - [ ] Design direction locked: done when ≥3 reference captures are in `internal/design/bar/` and `impeccable shape` output is recorded
 
 ### M1 · Walking skeleton (due 2026-12-02 17:20 UTC)
@@ -32,7 +32,7 @@ Track: **Set It and Forget It** (one track per build). Judging: Execution, Integ
 - M2: ack + Cron retry; Unichain Sepolia; latency harness (≥20 loops)
 - M3: UI pass
 - M4: README proof, video
-- M5: submission
+- M5: flip the repo public (D-005), then submit
 
 ## Cut list
 - ERC-721 / ERC-1155 operator approvals (`setApprovalForAll`): out of the claim (D-002); stretch only.

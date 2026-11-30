@@ -10,6 +10,7 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | # | Date | Claim | Proof | Commit |
 |---|---|---|---|---|
 | E-001 | 2026-11-30 | Spike (throwaway contracts, not the product): a Reactive callback is delivered to, executed in, and paid for by an EIP-7702-delegated EOA on Base Sepolia. Pull → revoke: 5 blocks, 1 s on Base Sepolia's clock; the second pull reverts | `docs/evidence/E-001/` (receipts + Reactive MCP trace) · [pull](https://sepolia.basescan.org/tx/0x566295e159557f74efb0547bf5a3687fddd76de09fb4f0c5c448995bb8c6bd97) · [reaction](https://lasna.reactscan.net/tx/0x78c7b87069135e694a57a8e77f01e1905087be9c3a664b086e5873bf24464a13) · [revoke](https://sepolia.basescan.org/tx/0x6f50a885f140c9f95b43cc32905e5dc829de3ead017fdba46506976cbe439d5a) | pre-repo spike |
+| E-002 | 2026-11-30 | Production deploy serves the thesis as a server-rendered h1; first-screen audit has no FAIL lines (1 WARN: the headline runs 6 lines on a phone) | https://quietus-tau.vercel.app · `curl -s https://quietus-tau.vercel.app \| grep '<h1'` | 251ebc1 |
 
 ### E-001 output
 ~~~text

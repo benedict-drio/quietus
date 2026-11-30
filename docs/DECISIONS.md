@@ -25,3 +25,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** Reactive does not retry failed callbacks, and the proxy posts no delivery result back to Lasna (the MCP trace in E-001 showed no `CallbackPosted`). A failed revoke would leave an approval standing and break "every".
 **Decision:** `QuietusReactive` also subscribes to the wallet's own `Revoked(token, spender)` event. A revoke is done only when that event arrives. Spenders still armed and unacknowledged are re-requested on a Cron tick, which is unsubscribed while nothing is pending.
 **Consequences:** Cron ticks cost REACT while pending, so the RC subscribes to Cron only while something is unacknowledged.
+
+## D-005 · Repo private until submission; production on Vercel · 2026-11-30 · accepted
+**Context:** The rules require a public, open-source repo "by the time you submit"; 236 other builds are in the same event.
+**Decision:** `benedict-drio/quietus` stays private while building and is flipped public on 2026-12-05, before the form is submitted (M5 checklist). Production URL: https://quietus-tau.vercel.app (Vercel project `quietus`, GitHub-connected).
+**Consequences:** Never link `quietus.vercel.app`: it is an unrelated app (a profile/progress page titled "Quietus", checked 2026-11-30), not ours.
