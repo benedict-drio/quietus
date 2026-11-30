@@ -43,3 +43,13 @@ next-env.d.ts
 # Strategy, research, film and audits stay private
 /internal/
 /ui-audit/
+.env
+.env.*
+!.env.example
+internal/
+out/
+cache/
+broadcast/*/31337/
+node_modules/
+.vercel/
+.playwright-mcp/

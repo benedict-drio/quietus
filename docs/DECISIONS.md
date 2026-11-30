@@ -1,0 +1,27 @@
+# Decisions
+Append-only. To change a decision, add a new entry that supersedes it.
+
+## D-001 · Build approval-ending for an existing wallet, in Set It and Forget It · 2026-11-30 · accepted
+**Context:** Reactive Omni Buildathon, one track per build. Judges ask whether the subscription does real work, whether the project would be simpler without Reactive, and whether callbacks fired on-chain.
+**Decision:** A reactive contract on Lasna watches `Approval` and `Transfer` events from one wallet, on any token contract, and calls back into that same wallet (delegated via EIP-7702) to set used allowances to zero. Track: Set It and Forget It.
+**Alternatives:** (1) The same logic behind a dedicated smart-account wallet. Rejected as the lead because it makes the user move funds; kept as the fallback if 7702 delivery had failed. (2) A vault that screens approvals. Rejected: it only protects funds moved into it. (3) Watching Reactive's own failure events to keep contracts alive, with or without a model. Rejected: the remedies are deterministic, so a model adds nothing.
+**Consequences:** The product's core is code that runs as the user's wallet, so the delegate's security model is part of the product and of the README. Revisit if a callback to a delegated EOA stops being delivered.
+**Evidence:** E-001 (spike passed on testnet).
+
+## D-002 · Name Quietus; claim narrowed to ERC-20 · 2026-11-30 · accepted
+**Context:** A one-word name, and one falsifiable claim used verbatim everywhere.
+**Decision:** Name **Quietus** (the formal discharge of a debt). Claim: "Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have."
+**Alternatives:** Stub (collides with "test stub" across developer tooling), Lapse, Voidmark, Punch (collisions). A wider claim, "every token approval", fails on NFT `setApprovalForAll`, so it was narrowed to ERC-20.
+**Consequences:** "Every" commits us to acknowledging each revoke and retrying failed callbacks (D-004). NFT operator approvals are on the cut list.
+**Evidence:** Name search 2026-11-30: event gallery (236 builds) 0 hits; npm `quietus` unregistered; no coin; no web3 repo by that name.
+
+## D-003 · Stack: Next.js app at root, Foundry contracts in `contracts/`, no backend · 2026-11-30 · accepted
+**Context:** Everything the app shows is on-chain (approvals, reactions, revokes), and judges must be able to verify it in one click.
+**Decision:** Next.js 16.4.6 (App Router) at the repo root, reading chains directly with viem 2.58.8. Contracts in `contracts/` with Foundry, Solidity 0.8.29, EVM `prague`, and the Omni `reactive-lib-omni`. Networks: Reactive Lasna (5318007) with Base Sepolia (84532), plus Unichain Sepolia (1301) at M2. Vercel for hosting.
+**Alternatives:** An indexer or backend. Rejected: it adds a trusted layer between the judge and the chain, and nothing needs one.
+**Consequences:** Every value on screen must name its chain and block. Public RPC rate limits matter, so they are checked from the deployed origin (CONTEXT traps).
+
+## D-004 · Acknowledge every revoke and retry unacknowledged ones on Cron · 2026-11-30 · accepted
+**Context:** Reactive does not retry failed callbacks, and the proxy posts no delivery result back to Lasna (the MCP trace in E-001 showed no `CallbackPosted`). A failed revoke would leave an approval standing and break "every".
+**Decision:** `QuietusReactive` also subscribes to the wallet's own `Revoked(token, spender)` event. A revoke is done only when that event arrives. Spenders still armed and unacknowledged are re-requested on a Cron tick, which is unsubscribed while nothing is pending.
+**Consequences:** Cron ticks cost REACT while pending, so the RC subscribes to Cron only while something is unacknowledged.
