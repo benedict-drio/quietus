@@ -3,14 +3,14 @@ _Last verified: 2026-11-30 17:05 UTC at the foundation commit_
 
 **Thesis:** Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
 **Milestone:** M0 · Rigged (checkpoint 2026-12-01 04:00 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** lock the design direction: capture ≥3 references into internal/design/bar/, then run `impeccable shape` (last M0 item)
+**Next action:** review the design lead's internal/design/DIRECTION.md (in progress), then lock it (last M0 item)
 **Blocked on:** nothing
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
 |---|---|---|
 | Reactive callback delivered to, executed in, and paid by a 7702-delegated EOA (spike contracts) | ran the loop on Base Sepolia + Lasna | E-001 |
-| App gate: lint (0 warnings), typecheck, build | ran locally | — |
+| CI gate (npm ci, lint 0 warnings, typecheck, build, gitleaks over history) on a fresh clone | `npm run ci:local` via the pre-push hook, a7f8e08 | — |
 | Production first screen: thesis h1 server-rendered, no FAIL lines | `ui-audit.mjs` on https://quietus-tau.vercel.app | E-002 |
 
 ## Deployed
@@ -22,6 +22,7 @@ _Last verified: 2026-11-30 17:05 UTC at the foundation commit_
 
 ## Broken or unverified
 - No product contracts yet; `contracts/` doesn't exist (M1)
+- GitHub Actions: `startup_failure` on the private repo (account-level); the gate runs locally until the repo is public (CONTEXT traps)
 - Site lede is still the starter placeholder (src/lib/site.json)
 
 ## Claims not yet verified

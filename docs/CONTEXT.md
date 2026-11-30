@@ -57,6 +57,9 @@ Mainnets and testnets cannot be mixed in one reactive loop (docs: origins-and-de
 - `cast send <self> --auth <delegate>` (self-sponsored 7702) asks for confirmation; pipe `y`. It handles the nonce+1 for the authorization correctly (E-001).
 - A delegated wallet has code, so ERC-721/1155 safe transfers to it call `onERC*Received`. The delegate must implement them.
 
+- GitHub Actions runs on this private repo end in `startup_failure` before any step runs (account-level; the workflow files and action tags check out). Until the repo is public (D-005), the gate runs locally: `npm run ci:local` mirrors ci.yml on a fresh clone of the commit, and a local `pre-push` hook (in .git/hooks, not tracked) runs it on every push. Bypass only deliberately: `--no-verify`.
+- The global git config rewrites `https://github.com/` to SSH (`insteadOf`), which authenticates as a different account. The remote is `https://benedict-drio@github.com/benedict-drio/quietus.git` (doesn't match the rewrite) with `gh auth git-credential` as the repo-local credential helper.
+
 ## Environment
 | Var | Purpose | Where to get it |
 |---|---|---|
