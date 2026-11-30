@@ -14,6 +14,21 @@ Track: **Set It and Forget It** (one track per build). Judging: Execution, Integ
 | M4 | Proof surface | freeze | README proof section with the security model of the delegate; every claim verified in the claims table; video (< 3 min) recorded on the finished UI; benchmark run | 2026-12-04 19:06 UTC | |
 | M5 | Submitted | deadline − buffer | DoraHacks form submitted with the verbatim thesis, contract addresses, loop tx hashes, video; preflight passed from a phone | 2026-12-05 07:33 UTC | |
 
+## Saturday plan (2026-12-05, one sitting, 07:00 → 20:00 UTC; times below in UTC)
+Work pauses from 2026-11-30 ~18:30 UTC until 2026-12-05 07:00 UTC (08:00 UTC+1). The milestone dates above no longer hold; this block replaces them.
+| By (UTC) | Done |
+|---|---|
+| 07:15 | Design direction locked (D-007: the user picks the D3 + D2 hybrid, D3 or D2); `npm run ci:local` green |
+| 09:30 | **M1 contracts:** `contracts/` with QuietusReactive (Approval/Transfer subscriptions, revoke requests, Lasna event per D-006, ack on `Revoked`, Cron retry per D-004) + QuietusDelegate; forge tests for every guard; deployed to Lasna + Base Sepolia; fresh owner wallet delegated; one loop with hashes |
+| 10:30 | **Proof data:** harness runs ≥20 loops plus one real reverted second pull (fixed gas limit); results in EVIDENCE with receipts |
+| 14:00 | **App:** the chosen direction built mobile-first with live chain reads (viem), the signature component animating the real loop, proof section; deployed; `ui-audit.mjs` no FAIL |
+| 15:30 | **README proof** (thesis, live link, contracts, loop hashes, latency table, delegate security model, limits); claims table verified |
+| 17:00 | **Video** (< 3 min) cut from the live app |
+| 18:00 | Repo flipped public (D-005); `ci:local` + gitleaks clean; DoraHacks form submitted |
+| 18:00 → 20:00 | Buffer only. No feature work. |
+
+Cuts on the table if 09:30 slips (the user decides; nothing is cut silently): Unichain Sepolia (Base Sepolia only), Cron retry (narrow "every" in the claim instead), the D2 proof diagram.
+
 ## Work items
 ### M0 · Rigged (due 2026-12-01 04:00 UTC)
 - [x] Thesis and name: done when internal/THESIS.md holds the claim, the break test and the name check (D-002)

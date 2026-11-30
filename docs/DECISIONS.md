@@ -35,3 +35,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** The page has to show which Lasna reaction ordered each revoke. The proxy posts nothing back to Lasna (D-004), and Lasna and Base Sepolia clocks differ by about 1 s (in E-001 the reaction block is timestamped a second before the pull).
 **Decision:** `QuietusReactive` emits an event on every revoke request carrying wallet, token, spender, destination chain and the origin tx hash. The app reads it from Lasna RPC directly. Elapsed time is always measured on the destination chain's own clock (pull block → revoke block).
 **Alternatives:** Reactscan's API. Rejected: a third-party dependency between the judge and the proof, with unchecked rate limits and CORS.
+
+## D-007 · Design direction · 2026-11-30 · proposed (the user decides at the start of 2026-12-05)
+**Context:** Round 1 (the paper register) was rejected. Round 2 produced three working mockups with the real spike loop (internal/design/explore/round2/: renders, mp4s, ROUND2.md).
+**Proposal:** D3 "Ninety" as the world and first screen: ultramarine field, 100 tiles = 100% of the allowance on a tilted plane, numeral 100 → 90 → 0 at real speed; unlimited approvals are a plane running off the edge. D2's sequence diagram (every arrow a real tx) is redrawn in D3's palette as the proof section. D1 is dropped (a dark look already common in the event, and it needs a caption).
+**Alternatives:** D3 alone; D2 alone (most credible to engineers, least memorable).

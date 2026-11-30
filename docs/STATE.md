@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-11-30 17:05 UTC at the foundation commit_
+_Last verified: 2026-11-30 ~18:30 UTC. Work resumes 2026-12-05 07:00 UTC (08:00 UTC+1), a single sitting to submission._
 
 **Thesis:** Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
-**Milestone:** M0 · Rigged (checkpoint 2026-12-01 04:00 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** review the design lead's internal/design/DIRECTION.md (in progress), then lock it (last M0 item)
+**Milestone:** M0 almost done (only the design pick is left); then the Saturday plan in docs/PLAN.md · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
+**Next action:** the user picks the design (D-007: hybrid recommended; renders in internal/design/explore/round2/renders/), then start M1 contracts in `contracts/`, porting the spike (internal/spike/src) plus D-004 ack/retry and the D-006 event
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -29,4 +29,8 @@ _Last verified: 2026-11-30 17:05 UTC at the foundation commit_
 - C-1 the thesis: needs the product contracts, ack + retry (D-004) and ≥20 loops
 
 ## Open questions
-- none
+- D-007 design pick: the user, first thing on 2026-12-05
+- If 09:30 UTC slips: which cut (Unichain / Cron retry / proof diagram): the user
+
+## Funds (testnet, deployer 0x2DaD…9871)
+- Sepolia ~0.25 ETH · Base Sepolia ~0.18 ETH · Lasna ~4.1 lREACT (checked 2026-11-30)
