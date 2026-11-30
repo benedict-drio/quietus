@@ -30,3 +30,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** The rules require a public, open-source repo "by the time you submit"; 236 other builds are in the same event.
 **Decision:** `benedict-drio/quietus` stays private while building and is flipped public on 2026-12-05, before the form is submitted (M5 checklist). Production URL: https://quietus-tau.vercel.app (Vercel project `quietus`, GitHub-connected).
 **Consequences:** Never link `quietus.vercel.app`: it is an unrelated app (a profile/progress page titled "Quietus", checked 2026-11-30), not ours.
+
+## D-006 · Revokes link to their Lasna reaction through our own event · 2026-11-30 · accepted
+**Context:** The page has to show which Lasna reaction ordered each revoke. The proxy posts nothing back to Lasna (D-004), and Lasna and Base Sepolia clocks differ by about 1 s (in E-001 the reaction block is timestamped a second before the pull).
+**Decision:** `QuietusReactive` emits an event on every revoke request carrying wallet, token, spender, destination chain and the origin tx hash. The app reads it from Lasna RPC directly. Elapsed time is always measured on the destination chain's own clock (pull block → revoke block).
+**Alternatives:** Reactscan's API. Rejected: a third-party dependency between the judge and the proof, with unchecked rate limits and CORS.
