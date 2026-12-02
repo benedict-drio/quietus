@@ -29,10 +29,10 @@ Work resumed 2026-12-02 08:07 UTC, earlier than the paused single-day plan assum
 - [x] `contracts/` Foundry project (reactive-lib-omni, OpenZeppelin), with gate commands in CI: done when CI's contracts job is green (local CI gate: `npm run ci:local`)
 - [x] `QuietusReactive` + `QuietusDelegate` with tests for every guard and failure path: done when `forge test` passes, including forged caller, foreign RC, ERC-721 log and duplicate log (E-004)
 - [x] Deploy to Lasna + Base Sepolia, delegate a fresh wallet: done when one approve → pull → revoke loop has 4 hashes in EVIDENCE (E-003)
-- [ ] App reads the wallet's approvals and revokes from chain (no backend): done when the deployed page shows that loop, labelled with chain and block
+- [x] App reads the wallet's approvals and revokes from chain (no backend): done when the deployed page shows that loop, labelled with chain and block (E-008)
 
 ### M2–M5
-- [x] M2: ack + Cron retry proven on-chain (E-006); Unichain Sepolia live (E-007); ≥20 measured loops (E-005); real reverted second pull (E-003, E-005). Remaining for M2: the reversal beat on screen (needs the app)
+- [x] M2: ack + Cron retry proven on-chain (E-006); Unichain Sepolia live (E-007); ≥20 measured loops (E-005); real reverted second pull (E-003, E-005). The reversal beat is on screen: the record ends in the reverted second pull (E-008)
 - M3: UI pass
 - M4: README proof, video
 - M5: flip the repo public (D-005), then submit

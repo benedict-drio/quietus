@@ -78,12 +78,10 @@ export function LiveHeads({ heads: initialHeads, readAt: initialReadAt, latestTx
 
   const age = now === null ? null : (now - new Date(readAt).getTime()) / 1000;
   const state = failed ? "unreachable" : age !== null && age > STALE_S ? "stale" : "live";
-  const when =
-    age === null
-      ? `read ${new Date(readAt).toISOString().slice(11, 19)} UTC`
-      : state === "unreachable"
-        ? `ledger unreachable, last read ${ago(age)}`
-        : `read ${ago(age)}`;
+  // The prefix is its own span so narrow phones can drop it and keep the line to one row:
+  // the server's "14:23:41 UTC" and the client's "56 s ago" must never change the line count.
+  const prefix = state === "unreachable" ? "ledger unreachable, last read " : "read ";
+  const when = age === null ? `${new Date(readAt).toISOString().slice(11, 19)} UTC` : ago(age);
 
   return (
     <div className="live" data-state={state}>
@@ -91,6 +89,7 @@ export function LiveHeads({ heads: initialHeads, readAt: initialReadAt, latestTx
         <span className="live-dot" key={beat} aria-hidden="true" />
         <span className="live-word">{state === "live" ? "Live" : state === "stale" ? "Stale" : "Offline"}</span>
         <span className="live-when">
+          <span className="live-when-prefix">{prefix}</span>
           <time dateTime={readAt}>{when}</time>
         </span>
       </p>

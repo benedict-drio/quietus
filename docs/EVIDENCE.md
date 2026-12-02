@@ -16,6 +16,7 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | E-005 | 2026-12-02 | 21 measured loops: 21/21 allowances ended at 0; pull → revoke median 6 blocks / 1 s, max 9 blocks / 2 s (Base Sepolia's clock); every loop acknowledged on Lasna; both real second pulls reverted | `docs/evidence/E-005-latency.md` · `docs/evidence/loops.jsonl` | (this commit) |
 | E-006 | 2026-12-02 | Retry on-chain: attempt 1 delivery failed at the proxy (`CallbackFailure`), no acknowledgement, Cron retry (attempt 2) landed the revoke 28 s after the pull, acknowledged on Lasna | `docs/evidence/E-006-retry.md` · `docs/evidence/E-006/` | (this commit) |
 | E-007 | 2026-12-02 | Unichain Sepolia: 11/11 loops revoked, median 2 blocks / 2 s, max 3 s; real second pull reverted | `docs/evidence/E-007-unichain.md` | (this commit) |
+| E-008 | 2026-12-02 | The page on production: thesis h1 and the seal server-rendered from chain (latest discharge, Unichain Sepolia #69,348,661), visible ~1.5 s after navigation; layout shift ≤ 0.001 at 320–1440 px; no FAIL lines in the first-screen audit. /ledger.json serves the same 33 discharges | `node scripts/ui-audit.mjs https://quietus-tau.vercel.app --signature '.hero-stage' …` · https://quietus-tau.vercel.app/ledger.json | (this commit) |
 
 ### E-001 output
 ~~~text

@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-02 ~10:45 UTC_
+_Last verified: 2026-12-02 ~14:45 UTC_
 
 **Thesis:** Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
-**Milestone:** M1 contracts + M2 chain proofs done; the app (last M1 item, reversal beat on screen) is being built · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** review and commit the app build (The Seal, D-009, on src/lib/chain.ts), deploy, run ui-audit on production
+**Milestone:** M1 + M2 done; next M3 UI pass (due 2026-12-04 12:53 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
+**Next action:** M3 UI pass: impeccable critique + polish, Emil's motion pass, a keyboard/VoiceOver/200% zoom pass, then /benchmark judge on the first screen
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -26,11 +26,11 @@ _Last verified: 2026-12-02 ~10:45 UTC_
 | Spike only: SingleUseDelegate, SpikeToken | Base Sepolia | 0xc9857B533201340d1F76077BB4E7383F96C27320, 0x237d4bC4c4f212f95f7d09f5Ba7299777e92d3a5 | 2026-11-30 |
 | QuietusReactive | Lasna | 0x536b25cbcaC6f9CE68a8c6698df61D2903049B83 | 2026-12-02 |
 | QuietusDelegate · QuietusTestToken · protected wallet | Base Sepolia | 0x4b4416284Cb2375600EbAAf9B4Deb59826929eDC · 0x27EC1F49c5caC95D97155F6e5B5Eb441b87a0fCB · 0x00f231E4F01F782F3aeE42bba286952D9228139D | 2026-12-02 |
-| App (starter first screen) | Vercel production | https://quietus-tau.vercel.app (repo benedict-drio/quietus, private until 2026-12-05) | 2026-11-30 |
+| App (The Seal, live from chain) | Vercel production | https://quietus-tau.vercel.app (repo benedict-drio/quietus, private until 2026-12-05) | 2026-11-30 |
 
 ## Broken or unverified
 - GitHub Actions: `startup_failure` on the private repo (account-level); the gate runs locally until the repo is public (CONTEXT traps)
-- Site lede is still the starter placeholder (src/lib/site.json)
+- Not yet done: manual keyboard-only, VoiceOver and 200% zoom checks (M3)
 
 ## Claims not yet verified
 - C-1 the thesis: qualified (say "on testnet")

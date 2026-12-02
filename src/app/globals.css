@@ -221,6 +221,7 @@
   display: contents;
 }
 .live-status {
+  white-space: nowrap; /* one row always: a wrap that unwraps after hydration shifts the page */
   justify-self: end;
   display: inline-flex;
   align-items: center;
@@ -1558,3 +1559,19 @@ main > section,
  *   on leather oklch(0.25 0.045 162) / leather-deep oklch(0.215 0.04 162)
  *   parchment      see scripts output in the build notes; all >= 4.5:1
  */
+
+/* Keep the live line to one row on the narrowest phones. The time slot reserves the width of
+   its longest form, so the server's clock time and the client's "N s ago" swap in place. */
+.live-when time {
+  display: inline-block;
+  min-width: 12ch;
+  text-align: start;
+}
+@media (max-width: 359px) {
+  .live-when-prefix {
+    display: none;
+  }
+  .live-when time {
+    min-width: 9ch;
+  }
+}
