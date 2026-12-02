@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run real approve -> pull -> revoke loops against the deployed contracts and record each one.
 
-    python3 -I contracts/script/loop.py [count] [--second-pull]
+    python3 -I contracts/script/loop.py [count] [--second-pull] [--chain base|unichain]
 
 Per loop: the wallet approves the spender, the spender pulls 10 tokens, and we wait for the
 wallet's own Revoked event (the callback ordered by QuietusReactive on Lasna) and for the
@@ -22,7 +22,6 @@ import urllib.request
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DEPLOY = json.load(open(os.path.join(ROOT, "contracts", "deployments", "testnet.json")))
 OUT = os.path.join(ROOT, "docs", "evidence", "loops.jsonl")
-CHAIN = 84532
 
 
 def load_env():
@@ -36,9 +35,15 @@ def load_env():
 
 
 ENV = load_env()
-BASE, LASNA = ENV["BASE_SEPOLIA_RPC"], ENV["LASNA_RPC"]
+CHAINS = {
+    "base": (84532, "base-sepolia", ENV["BASE_SEPOLIA_RPC"], "baseSepolia"),
+    "unichain": (1301, "unichain-sepolia", ENV["UNICHAIN_SEPOLIA_RPC"], "unichainSepolia"),
+}
+_arg = sys.argv[sys.argv.index("--chain") + 1] if "--chain" in sys.argv else "base"
+CHAIN, CHAIN_NAME, BASE, _prefix = CHAINS[_arg]  # BASE = the destination chain's RPC
+LASNA = ENV["LASNA_RPC"]
 WALLET, SPENDER = DEPLOY["wallet"], ENV["SPENDER_ADDR"]
-TOKEN, RC = DEPLOY["baseSepoliaTestErc20"], DEPLOY["reactive"]
+TOKEN, RC = DEPLOY[_prefix + "TestErc20"], DEPLOY["reactive"]
 
 
 def rpc(url, method, params):
@@ -139,7 +144,7 @@ def one_loop(second_pull):
     dis = wait("Discharged on Lasna", lambda: next((l for l in lasna_logs(DISCHARGED, int(req["blockNumber"], 16)) if l["topics"][3] == pad(SPENDER)), None), timeout=60)
 
     rec = {
-        "chain": "base-sepolia",
+        "chain": CHAIN_NAME,
         "approveTx": approve["transactionHash"],
         "approveBlock": int(approve["blockNumber"], 16),
         "pullTx": pull["transactionHash"],
@@ -172,7 +177,7 @@ def one_loop(second_pull):
 
 
 def main():
-    count = int(next((a for a in sys.argv[1:] if a.isdigit()), "1"))
+    count = int(next((a for a in sys.argv[1:] if a.isdigit() and len(a) < 4), "1"))
     second = "--second-pull" in sys.argv
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     for i in range(count):

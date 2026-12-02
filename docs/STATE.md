@@ -3,7 +3,7 @@ _Last verified: 2026-12-02 08:30 UTC_
 
 **Thesis:** Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
 **Milestone:** M0 almost done (only the design pick is left); M1 walking skeleton due 2026-12-02 17:20 UTC · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** review the design lead's round 3 (D-008), pick a direction, then build the app's live chain view (last M1 item). Meanwhile: the latency harness (≥20 loops, M2)
+**Next action:** the user picks the round-3 design (A Seal + C's ledger recommended); then build the app's live chain view (last M1 item). Unichain Sepolia deploy (M2) once bridged ETH lands
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -13,6 +13,7 @@ _Last verified: 2026-12-02 08:30 UTC_
 | CI gate (npm ci, lint 0 warnings, typecheck, build, gitleaks over history) on a fresh clone | `npm run ci:local` via the pre-push hook, a7f8e08 | — |
 | Production first screen: thesis h1 server-rendered, no FAIL lines | `ui-audit.mjs` on https://quietus-tau.vercel.app | E-002 |
 | Product loop on testnet: approve → pull → Lasna reaction → revoke in the wallet (6 blocks, 1 s) → ack; real second pull reverted | `contracts/script/loop.py 1 --second-pull` | E-003 |
+| 21 measured loops: all revoked, median 1 s, max 2 s; second pulls reverted | `loop.py 20 --second-pull` | E-005 |
 | 31 contract tests, lint clean (--deny warnings) | `forge test`, local CI fc051cb | E-004 |
 
 ## Deployed
@@ -31,7 +32,7 @@ _Last verified: 2026-12-02 08:30 UTC_
 - Site lede is still the starter placeholder (src/lib/site.json)
 
 ## Claims not yet verified
-- C-1 the thesis: needs ≥20 measured loops and the retry seen on-chain
+- C-1 the thesis: qualified (testnet); retry still to be seen on-chain
 
 ## Open questions
 - D-007 design pick: the user (2026-12-02)
