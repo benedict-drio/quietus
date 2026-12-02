@@ -1,6 +1,6 @@
 {
   "name": "Quietus",
   "thesis": "Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.",
-  "lede": "Replace this with two sentences on how it works, in the words of the product itself: what happens, and what checks it. AI screens and link previews read this before anything else.",
-  "themeColor": "#16171a"
+  "lede": "When a token leaves your wallet, a Reactive contract on Lasna orders the revoke within seconds. Your wallet carries it out itself, through EIP-7702 delegate code that can only set an allowance to zero.",
+  "themeColor": "#0c2a1e"
 }

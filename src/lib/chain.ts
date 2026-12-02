@@ -14,6 +14,9 @@ import {
   http,
   fallback,
   parseAbiItem,
+  parseAbi,
+  decodeFunctionData,
+  getAddress,
   type Address,
   type Hash,
   type PublicClient,
@@ -64,6 +67,30 @@ const dest: Record<ChainKey, PublicClient> = {
   }),
 } as Record<ChainKey, PublicClient>;
 
+// A load-balanced public node can answer "no such receipt" for a mined transaction it hasn't
+// indexed yet. That isn't a transport error, so fallback() never tries the other endpoint; ask each
+// endpoint in turn instead.
+const RPCS: Record<ChainKey, string[]> = {
+  "base-sepolia": ["https://base-sepolia-rpc.publicnode.com", "https://sepolia.base.org"],
+  "unichain-sepolia": ["https://unichain-sepolia-rpc.publicnode.com", "https://sepolia.unichain.org"],
+};
+const each: Record<ChainKey, PublicClient[]> = {
+  "base-sepolia": RPCS["base-sepolia"].map((u) => createPublicClient({ chain: baseSepolia, transport: transport(u) }) as PublicClient),
+  "unichain-sepolia": RPCS["unichain-sepolia"].map((u) => createPublicClient({ chain: unichainSepolia, transport: transport(u) }) as PublicClient),
+};
+async function firstAnswer<T>(chain: ChainKey, read: (c: PublicClient) => Promise<T>): Promise<T> {
+  let last: unknown;
+  for (const c of each[chain]) {
+    try {
+      return await read(c);
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last;
+}
+const receiptOf = (chain: ChainKey, hash: Hash) => firstAnswer(chain, (c) => c.getTransactionReceipt({ hash }));
+
 /** Run `fn` over `items` a few at a time, so one page view never floods an RPC. */
 async function settleInGroups<T, R>(items: T[], size: number, fn: (t: T) => Promise<R>) {
   const out: PromiseSettledResult<R>[] = [];
@@ -85,6 +112,9 @@ const ERC20 = [
   parseAbiItem("function decimals() view returns (uint8)"),
 ] as const;
 const PROXY = [parseAbiItem("function reserves(address) view returns (uint256)")] as const;
+// Emitted by the destination callback proxy when a delivered callback reverts in the target.
+const CALLBACK_FAILURE = parseAbiItem("event CallbackFailure(address indexed target_, bytes payload_)");
+const TRANSFER_FROM = parseAbi(["function transferFrom(address from, address to, uint256 value) returns (bool)"]);
 const SYSTEM = [parseAbiItem("function debt(address) view returns (uint256)")] as const;
 
 // ------------------------------------------------------------------ types (the data contract)
@@ -110,6 +140,8 @@ export type Discharge = {
   firstUse: Step & { amount: bigint };
   /** Every order Lasna sent for this outflow (attempt 1, then any Cron retries). */
   ordered: (Step & { attempt: number })[];
+  /** Deliveries that reverted in the wallet (the proxy's CallbackFailure), read only when there was a retry. */
+  failed: Step[];
   /** The revoke, executed inside the wallet. */
   discharged: Step;
   /** QuietusReactive's acknowledgement on Lasna. */
@@ -119,7 +151,15 @@ export type Discharge = {
   seconds: number;
 };
 
-export type Refusal = Step & { status: "reverted" };
+export type Refusal = Step & {
+  status: "reverted";
+  /** Decoded from the reverted transferFrom: who tried, on which token, for how much (base units). */
+  token: Token | null;
+  spender: Address | null;
+  amount: bigint | null;
+  /** The discharge of the same token and spender that preceded it, if one was read in detail. */
+  after: (Step & { firstUseTx: Hash }) | null;
+};
 
 export type Ledger = {
   wallet: Address;
@@ -131,7 +171,17 @@ export type Ledger = {
   refusals: Refusal[];
   stats: {
     discharged: number;
-    perChain: Record<ChainKey, { count: number; medianSeconds: number | null; maxSeconds: number | null; medianBlocks: number | null }>;
+    perChain: Record<
+      ChainKey,
+      {
+        count: number;
+        medianSeconds: number | null;
+        maxSeconds: number | null;
+        medianBlocks: number | null;
+        /** Pull -> revoke seconds of each clean loop read in detail, oldest first. */
+        samples: number[];
+      }
+    >;
   };
   status: {
     delegated: Record<ChainKey, boolean>;
@@ -262,9 +312,9 @@ export async function readLedger(): Promise<Ledger> {
       const revokeHash = toHash(r.ack.args.revokeTxHash!);
       const approveHash = r.armed ? toHash(r.armed.args.originTxHash!) : null;
       const [pull, revoke, approve, token] = await Promise.all([
-        c.getTransactionReceipt({ hash: pullHash }),
-        c.getTransactionReceipt({ hash: revokeHash }),
-        approveHash ? c.getTransactionReceipt({ hash: approveHash }) : Promise.resolve(null),
+        receiptOf(r.chain, pullHash),
+        receiptOf(r.chain, revokeHash),
+        approveHash ? receiptOf(r.chain, approveHash) : Promise.resolve(null),
         tokenOf(r.chain, r.token),
       ]);
       const pulled = pull.logs.find(
@@ -273,6 +323,17 @@ export async function readLedger(): Promise<Ledger> {
           l.topics[0] === "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef" &&
           l.topics[1]?.toLowerCase().endsWith(ADDRESSES.wallet.slice(2).toLowerCase()),
       );
+      const failures =
+        r.orders.length > 1
+          ? await c.getLogs({
+              address: ADDRESSES.callbackProxy[r.chain],
+              event: CALLBACK_FAILURE,
+              args: { target_: ADDRESSES.wallet },
+              fromBlock: pull.blockNumber,
+              toBlock: revoke.blockNumber,
+            })
+          : [];
+      const failTimes = await Promise.all(failures.map((l) => destTime(r.chain, l.blockNumber)));
       const [pullTime, revokeTime, approveTime, ackTime, ...orderTimes] = await Promise.all([
         destTime(r.chain, pull.blockNumber),
         destTime(r.chain, revoke.blockNumber),
@@ -305,6 +366,7 @@ export async function readLedger(): Promise<Ledger> {
           tx: o.transactionHash!,
           attempt: o.args.attempt ?? i + 1,
         })),
+        failed: failures.map((l, i) => ({ chain: r.chain, block: Number(l.blockNumber), time: failTimes[i], tx: l.transactionHash })),
         discharged: { chain: r.chain, block: Number(revoke.blockNumber), time: revokeTime, tx: revokeHash },
         acknowledged: { chain: "lasna", block: Number(r.ack.blockNumber), time: ackTime, tx: r.ack.transactionHash! },
         blocks: Number(revoke.blockNumber - pull.blockNumber),
@@ -317,16 +379,50 @@ export async function readLedger(): Promise<Ledger> {
   });
   const discharges = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
 
-  // Refusals: reverted txs emit no logs, so the harness records their hashes; we re-read each receipt.
+  // Refusals: reverted txs emit no logs, so the harness records their hashes; we re-read each receipt
+  // and decode the transferFrom it carried, then pair it with the discharge it came after.
   const refusals = (
     await Promise.allSettled(
       (refusalsFile.refusals as { chain: ChainKey; tx: Hash }[]).map(async ({ chain, tx }): Promise<Refusal | null> => {
-        const r = await dest[chain].getTransactionReceipt({ hash: tx });
+        const [r, t] = await Promise.all([
+          receiptOf(chain, tx),
+          firstAnswer(chain, (c) => c.getTransaction({ hash: tx })),
+        ]);
         if (r.status !== "reverted") return null;
-        return { chain, tx, block: Number(r.blockNumber), time: await destTime(chain, r.blockNumber), status: "reverted" };
+        let amount: bigint | null = null;
+        try {
+          const call = decodeFunctionData({ abi: TRANSFER_FROM, data: t.input });
+          if (call.args[0].toLowerCase() === ADDRESSES.wallet.toLowerCase()) amount = call.args[2];
+        } catch {
+          // Not a transferFrom: shown without an amount.
+        }
+        const token = t.to ? await tokenOf(chain, t.to).catch(() => null) : null;
+        const block = Number(r.blockNumber);
+        const prior = discharges
+          .filter(
+            (d) =>
+              d.chain === chain &&
+              d.token.address.toLowerCase() === t.to?.toLowerCase() &&
+              d.spender.toLowerCase() === t.from.toLowerCase() &&
+              d.discharged.block <= block,
+          )
+          .at(-1);
+        return {
+          chain,
+          tx,
+          block,
+          time: await destTime(chain, r.blockNumber),
+          status: "reverted",
+          token,
+          spender: getAddress(t.from),
+          amount,
+          after: prior ? { ...prior.discharged, firstUseTx: prior.firstUse.tx } : null,
+        };
       }),
     )
-  ).flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
+  )
+    .flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []))
+    .sort((a, b) => a.time - b.time);
 
   const [baseCode, uniCode, baseReserve, uniReserve, reactiveBalance, reactiveDebt] = await Promise.all([
     dest["base-sepolia"].getCode({ address: ADDRESSES.wallet }),
@@ -349,6 +445,7 @@ export async function readLedger(): Promise<Ledger> {
           medianSeconds: median(xs.map((d) => d.seconds)),
           maxSeconds: xs.length ? Math.max(...xs.map((d) => d.seconds)) : null,
           medianBlocks: median(xs.map((d) => d.blocks)),
+          samples: xs.map((d) => d.seconds),
         },
       ];
     }),

@@ -1,10 +1,10 @@
 import { readLastState } from "@/lib/last-read";
 import { SignatureLive } from "./signature-live";
+import { SealUnbroken } from "./seal-unbroken";
 
-// Server half: reads the last real state, so the component is in the first HTML response.
+// Server half: reads the last real discharge, so the seal is in the first HTML response, broken.
 export async function Signature() {
   const last = await readLastState();
-  const readAt = new Date(last.readAt);
-  const label = `As of ${readAt.toUTCString().replace(" GMT", " UTC")} · ${last.source}`;
-  return <SignatureLive initial={last} label={label} />;
+  if (!last.value) return <SealUnbroken readAt={last.readAt} />;
+  return <SignatureLive d={last.value} blockSeconds={last.blockSeconds} readAt={last.readAt} />;
 }

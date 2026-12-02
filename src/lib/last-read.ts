@@ -4,23 +4,27 @@
 // when and where it was read. A judge, an AI screen or a link preview never sees a loading box.
 // The client then takes over and goes live.
 //
-// Replace readLastState() with the product's real read: the chain, the API, the database. Never
-// return invented values: if the read fails, return the last good one with its true readAt.
+// The read is QuietusReactive's own record on Lasna joined to the destination chain (src/lib/chain.ts),
+// cached about once a minute so the filled first screen is part of the prerendered HTML.
 
-import { cacheLife } from "next/cache";
+import { CHAINS, readLedger, type Discharge } from "@/lib/chain";
+import { block } from "@/lib/format";
 
 export type LastRead<T> = {
   value: T;
   /** ISO time the value was read from its source. */
   readAt: string;
-  /** Where it was read, as a judge should see it: "Arc mainnet, block 31,266,142". */
+  /** Where it was read, as a judge should see it: "Unichain Sepolia, block #69,348,661". */
   source: string;
 };
 
-// Cached about once a minute ("minutes" profile: revalidate 1 min), so the filled first screen is
-// part of the prerendered HTML. Don't drop to "seconds": short-lived caches leave the prerender.
-export async function readLastState(): Promise<LastRead<null>> {
-  "use cache";
-  cacheLife("minutes");
-  return { value: null, readAt: new Date().toISOString(), source: "not wired to a source yet" };
+export async function readLastState(): Promise<LastRead<Discharge | null> & { blockSeconds: number }> {
+  const ledger = await readLedger();
+  const d = ledger.latest;
+  return {
+    value: d,
+    readAt: ledger.readAt,
+    source: d ? `${CHAINS[d.chain].name}, block ${block(d.discharged.block)}` : "no discharge recorded yet",
+    blockSeconds: d ? CHAINS[d.chain].blockSeconds : 1,
+  };
 }
