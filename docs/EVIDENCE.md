@@ -5,6 +5,13 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | # | Claim (verbatim) | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
 | C-1 | Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have. | site h1, repo description, (planned) README subtitle, form, video close | E-005 (21/21 Base Sepolia loops, max 2 s) and E-004 (ack + retry unit-tested). E-006 (retry observed on-chain), E-007 (Unichain). Qualifier for copy: testnet | qualified: say "on testnet" until mainnet | 2026-12-02 |
+| C-2 | Base Sepolia: 21/21 loops, median 6 blocks · 1 s, worst 9 blocks · 2 s; Unichain Sepolia: 11/11, median 2 blocks · 2 s, worst 3 blocks · 3 s | README Proof table, page Measured | E-005, E-007 (re-read live by /ledger.json) | verified | 2026-12-02 |
+| C-3 | A failed delivery is retried on Cron and landed 28 s after the pull | README, page "When it fails" | E-006 | verified | 2026-12-02 |
+| C-4 | 32 Foundry tests; `forge lint --deny warnings` clean | README | E-004 (re-run 2026-12-02: 32 passed) | verified | 2026-12-02 |
+| C-5 | The delegate declares no storage, has one state-changing path, answers only to the proxy for its own reactive contract, refuses addresses without code, keeps the wallet able to receive ETH/721/1155 | README "The delegate's terms", page Security model | contracts/src/QuietusDelegate.sol; tests in E-004 | verified | 2026-12-02 |
+| C-6 | Omni runs ~1 s blocks with instant finality | README "Why it needs Reactive" | Reactive's buildathon page and mainnet migration post (internal/research/raw, 2026-11-30) | verified (sponsor's own figure) | 2026-12-02 |
+| C-7 | An unlimited approval is never spent in full; Permit2 expiry covers only apps that use Permit2, and the token approval to Permit2 stays; a revoke bot needs authority over the wallet | README problem section, page comparison table | Mechanical: an ERC-20 allowance of 2^256-1 is not decremented by OpenZeppelin's _spendAllowance; Permit2 holds its own allowances on top of the token's approval to the Permit2 contract | verified (by construction) | 2026-12-02 |
+| C-8 | Arm steps: deploy.sh deploys the reactive contract (2 lREACT), a delegate per chain, signs the 7702 delegation, checks the code, prepays 0.005 ETH per chain; needs WALLET_PK, WALLET_ADDR, DEPLOYER_PK, SPENDER_ADDR | README "Arm your wallet", page Arm section | contracts/script/deploy.sh as run on 2026-12-02 (Base + Unichain) | verified | 2026-12-02 |
 
 ## Proofs
 | # | Date | Claim | Proof | Commit |
