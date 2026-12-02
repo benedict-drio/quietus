@@ -73,7 +73,7 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 - **Set the direction before building screens:** the product's world, type, palette and material, chosen for this product ([interface.md](interface.md) covers how).
 - **Draw the signature component in its domain's notation,** never as a generic card.
-- **No default decoration.** Gradients, glass, heavy shadows, rounded card grids and generic dashboard layouts are used only when the product needs them, and never because they're popular.
+- **Craft, not defaults.** Glass, gradients, 3D, texture and depth are welcome as materials, used with an idea: glass as a lens over real imagery or bending type, gradients drawn from light and photography, 3D objects with real presence. The failure is the default version: a purple blob behind a headline, frosted cards everywhere, a card grid nobody designed.
 - **References inform decisions; they're never copied.**
 - **The range is open.** These rules guard quality (readable, usable, honest, fast); they never prescribe a look. Restraint and maximalism, minimal and immersive, quiet and loud are all valid when chosen for the product. Nothing here is a template: not the starter's page, not past projects, not the references.
 - **Layouts worth reaching for:**
