@@ -321,7 +321,7 @@ main > section,
 
 .hero {
   display: grid;
-  grid-template-areas: "thesis" "stage" "lede" "actions" "docket" "caveat";
+  grid-template-areas: "thesis" "lede" "check" "actions" "caveat" "stage" "docket";
   padding-top: clamp(1.75rem, 1rem + 3vw, 3rem);
   padding-bottom: clamp(3rem, 2rem + 4vw, 5rem);
 }
@@ -361,8 +361,8 @@ main > section,
 @media (min-width: 64rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
-    grid-template-areas: "thesis stage" "lede stage" "actions stage" "docket stage" "caveat stage";
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas: "thesis stage" "lede stage" "check stage" "actions stage" "caveat docket" ". docket";
+    grid-template-rows: auto auto auto auto auto 1fr;
     column-gap: clamp(1.5rem, -2rem + 5vw, 4rem);
     align-items: start;
     min-height: min(54rem, calc(100svh - 5rem));
@@ -2018,4 +2018,297 @@ main > section,
 .entry-text .tx {
   display: inline;
   min-height: 0;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ D-011 / D-012 pass */
+
+.lede-short {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  .lede {
+    margin-top: 1rem;
+  }
+  .lede-long {
+    display: none;
+  }
+  .lede-short {
+    display: inline;
+  }
+  .seal-box {
+    width: min(74cqi, 21rem);
+  }
+  /* The section index scrolls sideways on phones; a fade says so. */
+  .toc ol {
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+    padding-inline-end: 2rem;
+  }
+}
+.word-armed {
+  font-weight: 700;
+  font-size: 0.8125em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--parchment);
+  margin-inline-end: 0.35em;
+}
+.docket {
+  grid-area: docket;
+}
+.docket-object {
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
+  color: var(--parchment-dim);
+}
+.docket .stage-caption {
+  align-items: flex-start;
+  text-align: start;
+  margin-top: 1.5rem;
+  max-width: none;
+}
+@media (min-width: 64rem) {
+  .docket {
+    margin-top: 1rem;
+    max-width: none;
+  }
+}
+
+/* The approvals check: the first screen's primary interaction. */
+.check {
+  grid-area: check;
+  margin-top: 1.75rem;
+  position: relative;
+  z-index: 2;
+  max-width: 38rem;
+}
+.check-label {
+  display: block;
+  font-family: var(--font-display), serif;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  margin-bottom: 0.625rem;
+}
+.check-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.check-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--leather-deep);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--parchment);
+}
+.check-input::placeholder {
+  color: var(--parchment-dim);
+}
+.check-input:focus-visible {
+  outline-offset: 1px;
+}
+.check-row .btn {
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+}
+.check-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.example {
+  display: grid;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  text-align: start;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-inline-start: 3px solid var(--rule);
+  border-radius: 2px;
+  color: var(--parchment);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 140ms var(--ease-out);
+}
+.example[data-tone="armed"] {
+  border-inline-start-color: var(--parchment);
+}
+.example[data-tone="open"] {
+  border-inline-start-color: var(--in-force);
+}
+@media (hover: hover) and (pointer: fine) {
+  .example:hover {
+    background: var(--leather-raised);
+  }
+}
+.example:active {
+  transform: scale(0.98);
+}
+.example-label {
+  font-style: italic;
+  font-size: var(--text-small);
+  color: var(--parchment-dim);
+}
+.example-summary {
+  font-weight: 700;
+}
+.example[data-tone="open"] .example-summary {
+  color: var(--in-force);
+}
+.example-addr {
+  font-size: var(--text-label);
+  color: var(--parchment-dim);
+}
+.check-out:empty {
+  display: none;
+}
+.check-out {
+  margin-top: 1rem;
+}
+.check-wait,
+.check-error,
+.result-note,
+.result-source {
+  font-size: var(--text-small);
+  color: var(--parchment-dim);
+}
+.check-error {
+  color: var(--refused);
+  margin-top: 0.5rem;
+}
+.result {
+  padding: 1rem 1.125rem;
+  background: var(--leather-deep);
+  border-top: 1px solid var(--rule);
+}
+.result-head {
+  font-size: 0.9375rem;
+}
+.result-list {
+  list-style: none;
+  padding: 0;
+  margin-block: 0.75rem;
+}
+.result-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  padding-block: 0.25rem;
+  border-top: 1px solid var(--rule);
+}
+.result-amt {
+  font-weight: 700;
+  color: var(--in-force);
+}
+.result-to {
+  font-size: var(--text-small);
+  color: var(--parchment-dim);
+}
+.result-tx {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-small);
+  margin-inline-start: auto;
+}
+.result-would {
+  font-size: 0.9375rem;
+  margin-bottom: 0.5rem;
+}
+.result-would a {
+  white-space: nowrap;
+}
+.result-source {
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+.arm-check {
+  margin-top: 2rem;
+  font-size: 0.9375rem;
+}
+
+/* Parchment sheets (D-011): the long reading sections are documents lying on the leather desk.
+   Flat paper (no grain under text), dark iron-gall ink, and the same colour meanings in ink:
+   vermilion = in force, deep gold = discharged, crimson = refused. Each measured >= 4.5:1 on the paper. */
+.sheet {
+  --paper: oklch(0.955 0.022 88);
+  --paper-deep: oklch(0.915 0.03 86);
+  --parchment: oklch(0.24 0.03 60);
+  --parchment-dim: oklch(0.41 0.03 65);
+  --rule: oklch(0.8 0.03 80);
+  --border: oklch(0.55 0.03 70);
+  --leather-deep: var(--paper-deep);
+  --leather-raised: var(--paper-deep);
+  --in-force: oklch(0.49 0.17 33);
+  --discharged: oklch(0.47 0.1 72);
+  --refused: oklch(0.47 0.17 12);
+  background: var(--paper);
+  color: var(--parchment);
+  border-top: 0;
+  padding-inline: clamp(1.25rem, 0.25rem + 4vw, 4rem);
+  padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  margin-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.6) inset,
+    0 0 0 1px oklch(0.8 0.03 80),
+    0 0.15rem 0.3rem oklch(0.1 0.03 165 / 0.35),
+    0 1.6rem 2.4rem -1rem oklch(0.1 0.03 165 / 0.6);
+  font-variant-numeric: oldstyle-nums;
+}
+.sheet + .sheet {
+  margin-top: 0;
+}
+.sheet a {
+  color: var(--parchment);
+}
+.sheet .sec-intro,
+.sheet .how-body,
+.sheet .why-table td:nth-child(2) {
+  color: var(--parchment-dim);
+}
+.sheet code {
+  background: var(--paper-deep);
+}
+.sheet .discharged-mark,
+.sheet .entry[data-kind="discharged"] .entry-value {
+  text-decoration: underline 2px color-mix(in oklch, var(--discharged) 60%, transparent);
+  text-underline-offset: 0.25em;
+}
+.sheet .v-writ {
+  fill: var(--paper-deep);
+  stroke: var(--parchment-dim);
+}
+.sheet .v-writ-line {
+  stroke: var(--parchment-dim);
+}
+.sheet .why-ours th,
+.sheet .why-ours td {
+  border-top-color: var(--parchment);
+}
+.sheet .void-stamp {
+  box-shadow: none;
+}
+.sheet .arm-code {
+  background: var(--paper-deep);
+  border-inline-start-color: var(--parchment-dim);
+}
+.sheet .tx svg {
+  color: var(--parchment-dim);
+}
+@media (max-width: 47.99rem) {
+  main > section.sheet {
+    width: calc(100% - 1rem);
+  }
+}
+/* Preflight makes svg a block; inside a sentence the arrow must stay on the line with its link. */
+.entry-text .tx svg {
+  display: inline-block;
+  vertical-align: baseline;
+  margin-inline-start: 0.2em;
 }

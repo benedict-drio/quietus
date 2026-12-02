@@ -39,6 +39,10 @@ const KEY_BY_ID: Record<number, ChainKey> = { 84532: "base-sepolia", 1301: "unic
 const D = deployments as Record<string, string>;
 export const ADDRESSES = {
   wallet: D.wallet as Address,
+  /** E-009: the unarmed control wallet that ran the same approve/pull loop with no Quietus. */
+  controlWallet: (D.controlWallet ?? null) as Address | null,
+  /** The project's own test tokens, so the page can say "a test token" truthfully. */
+  testTokens: [D.baseSepoliaTestErc20, D.unichainSepoliaTestErc20, D.baseSepoliaSlowRevokeErc20].filter(Boolean).map((a) => a.toLowerCase()),
   reactive: D.reactive as Address,
   delegate: {
     "base-sepolia": D.baseSepoliaDelegate as Address,

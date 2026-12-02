@@ -2,5 +2,6 @@
   "name": "Quietus",
   "thesis": "Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.",
   "lede": "When a token leaves your wallet, a contract on Reactive Network’s Lasna testnet orders the revoke within seconds. Your wallet carries it out itself, through EIP-7702 delegate code that can only set an allowance to zero.",
-  "themeColor": "#0c2a1e"
+  "themeColor": "#0c2a1e",
+  "ledeShort": "An approval ends at its first use, and your own wallet does the ending."
 }

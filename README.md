@@ -6,7 +6,7 @@
 
 ### Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
 
-**[Live page](https://quietus-tau.vercel.app)** · **[The data, as JSON](https://quietus-tau.vercel.app/ledger.json)** · **[Proof](#proof-nothing-here-is-a-mockup)** · **[Verify it yourself](#verify-without-trusting-this-readme)** · **[How it works](#how-it-works)** · **[Arm your wallet](#arm-your-wallet)** · **[Limits](#limits)**
+**[Live page](https://quietus-tau.vercel.app)** · **[The data, as JSON](https://quietus-tau.vercel.app/ledger.json)** · **[Check a wallet](https://quietus-tau.vercel.app/approvals.json?address=0xDEDF02d0D1E36De456eb3ca0B0d91DeE6557B1Fc)** · **[Proof](#proof-nothing-here-is-a-mockup)** · **[Verify it yourself](#verify-without-trusting-this-readme)** · **[How it works](#how-it-works)** · **[Arm your wallet](#arm-your-wallet)** · **[Limits](#limits)**
 
 Reactive Omni Buildathon · track **Set It and Forget It** · testnet: Reactive Lasna with Base Sepolia and Unichain Sepolia.
 
@@ -132,7 +132,7 @@ Quietus isn't a service you sign up for. Each wallet gets its own QuietusReactiv
 4. **Try it:** `python3 -I contracts/script/loop.py 1 --second-pull` runs a full loop and records every hash.
 5. **Disarm any time:** delegate the wallet to the zero address.
 
-The page's [armed checker](https://quietus-tau.vercel.app/#arm-title) reads any address's code on both chains and names the delegate it points to.
+**Check any wallet first.** The page's first screen takes any address and lists its standing ERC-20 approvals on both chains, and says whether it's armed. [Blockscout's index](https://base-sepolia.blockscout.com) finds the candidates, and every allowance is read from chain at a stated block. An unarmed control wallet that went through the same approve-and-pull still has 90 QTT standing; the Quietus wallet has none ([E-009](docs/EVIDENCE.md)).
 
 ## The judging criteria
 
@@ -157,7 +157,7 @@ The page's [armed checker](https://quietus-tau.vercel.app/#arm-title) reads any 
 
 ```text
 contracts/       QuietusReactive (Lasna), QuietusDelegate (each chain), tests, deploy and loop scripts
-src/             the page (Next.js): every value read from chain; /ledger.json, /heads.json, /armed.json
+src/             the page (Next.js): every value read from chain; /ledger.json, /heads.json, /approvals.json
 docs/            evidence for every claim (docs/EVIDENCE.md), decisions, dependency notes
 ```
 

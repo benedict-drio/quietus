@@ -20,6 +20,9 @@ export type SignatureProps = {
   readAt: string;
   /** The destination chain's explorer, so every block on the first screen opens its transaction. */
   explorer: string;
+  walletAddress: string;
+  /** True when the token is one of the project's own test tokens. */
+  testToken: boolean;
 };
 
 // The timeline of a replay, in seconds. Only the crack's duration is real; the rest is staging.
@@ -52,7 +55,7 @@ function tapePaths(s: number) {
   return [left, right] as const;
 }
 
-export function SignatureLive({ d, blockSeconds, readAt, explorer }: SignatureProps) {
+export function SignatureLive({ d, blockSeconds, readAt, explorer, walletAddress, testToken }: SignatureProps) {
   const txHref = (tx: string) => `${explorer}/tx/${tx}`;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (s: string) => `q${uid}${s}`;
@@ -527,38 +530,28 @@ export function SignatureLive({ d, blockSeconds, readAt, explorer }: SignaturePr
                 <path d="M10 3.5a6.5 6.5 0 1 1-6.1 4.3M3.4 3.6v4.6h4.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               )}
             </svg>
-            {playing ? "Skip to the end" : "Replay at the speed it happened"}
+            {playing ? "Skip to the end" : `Replay the real ${spent.toLowerCase()}`}
           </button>
           <p className="docket-note">
             The crack runs for the real {crackSeconds === d.seconds ? spent.toLowerCase() : `${crackSeconds.toFixed(1)} s`} between pull and revoke, on {chain}&rsquo;s clock.
           </p>
         </div>
-        <figcaption className="stage-caption">
-          <span className="stage-terms">
-            The wax is impressed with the approval&rsquo;s real terms: {amount(d.granted.amount, dec)} {sym} to{" "}
-            <span className="typed">{short(d.spender)}</span>, granted at <span className="typed">{block(d.granted.block)}</span>.{" "}
-            <i lang="la">Quietus est</i>: &ldquo;it is discharged&rdquo;.
-          </span>
-          <span>
-            Latest discharge, <time dateTime={isoOf(d.discharged.time)}>{utc(d.discharged.time)}, {utcDate(d.discharged.time)}</time> · seal broken on {chain} at{" "}
-            <a className="typed" href={txHref(d.discharged.tx)} target="_blank" rel="noopener noreferrer">
-              {block(d.discharged.block)}
-              <span className="sr-only"> (the revoke transaction, opens the explorer)</span>
-            </a>{" "}
-            · read from chain <time dateTime={readAt}>{readAtLabel(readAt)}</time>
-          </span>
-        </figcaption>
         <p id={id("desc")} className="sr-only">
           {description}
         </p>
       </figure>
 
       <div className="docket" data-phase={phase}>
+        <p className="docket-object">
+          The demo wallet <span className="typed">{short(walletAddress)}</span> let spender <span className="typed">{short(d.spender)}</span> take{" "}
+          {amount(d.granted.amount, dec)} {sym}
+          {testToken ? " (a test token)" : ""}. This is that approval, replayed from chain.
+        </p>
         <div className="docket-head">
           <p className="label">
-            <span className="long">Authority remaining</span>
+            <span className="long">Allowance left</span>
             <span className="short" aria-hidden="true">
-              Remaining
+              Allowance left
             </span>
             <span className="docket-to">
               {sym} → <span className="typed">{short(d.spender)}</span>
@@ -614,6 +607,21 @@ export function SignatureLive({ d, blockSeconds, readAt, explorer }: SignaturePr
             </>
           )}
         </p>
+        <div className="stage-caption">
+          <span className="stage-terms">
+            The wax is impressed with the approval&rsquo;s real terms: {amount(d.granted.amount, dec)} {sym} to{" "}
+            <span className="typed">{short(d.spender)}</span>, granted at <span className="typed">{block(d.granted.block)}</span>.{" "}
+            <i lang="la">Quietus est</i>: &ldquo;it is discharged&rdquo;.
+          </span>
+          <span>
+            Latest discharge, <time dateTime={isoOf(d.discharged.time)}>{utc(d.discharged.time)}, {utcDate(d.discharged.time)}</time> · seal broken on {chain} at{" "}
+            <a className="typed" href={txHref(d.discharged.tx)} target="_blank" rel="noopener noreferrer">
+              {block(d.discharged.block)}
+              <span className="sr-only"> (the revoke transaction, opens the explorer)</span>
+            </a>{" "}
+            · read from chain <time dateTime={readAt}>{readAtLabel(readAt)}</time>
+          </span>
+        </div>
         <p className="sr-only" aria-live="polite">
           {announce}
         </p>

@@ -133,7 +133,7 @@ export function OnTheRecord({ d, refusal }: { d: Discharge; refusal: Refusal | n
   ];
 
   return (
-    <section className="sec sec-record" aria-labelledby="record-title">
+    <section className="sec sec-record sheet" aria-labelledby="record-title">
       <SectionHead id="record-title" kicker="The proof" title="On the record," beat="by the chain">
         <p>
           The latest discharge, step by step. Each line is a transaction you can open on its explorer. The offset is seconds from first use, and each time is its own chain&rsquo;s block time, so a Lasna entry can read a second earlier than the {CHAIN_NAME[d.chain]} step it follows.
@@ -179,13 +179,16 @@ export function OnTheRecord({ d, refusal }: { d: Discharge; refusal: Refusal | n
           </p>
           <p className="entry-text">
             After an earlier discharge of {refusal.token?.symbol ?? "the token"} on {CHAIN_NAME[refusal.chain]}
-            {refusal.after && (
+            {refusal.after ? (
               <>
                 {" "}
-                at <Tx step={refusal.after} label={block(refusal.after.block)} />
+                at{" "}
+                <Tx step={refusal.after} label={block(refusal.after.block)} />,
               </>
-            )}
-            , the same spender tried to take {refusal.amount !== null && refusal.token ? amountExact(refusal.amount, refusal.token.decimals) : "more"}
+            ) : (
+              ","
+            )}{" "}
+            the same spender tried to take {refusal.amount !== null && refusal.token ? amountExact(refusal.amount, refusal.token.decimals) : "more"}
             {refusal.amount === 1n ? ", the smallest amount there is" : ""}. The chain reverted it.
           </p>
           <Prov step={refusal} />
@@ -490,7 +493,7 @@ export function HowItWorks({ ledger }: { ledger: Ledger }) {
     },
   ];
   return (
-    <section className="sec sec-how" aria-labelledby="how-title">
+    <section className="sec sec-how sheet" aria-labelledby="how-title">
       <SectionHead id="how-title" kicker="How it works" title="Four steps," beat="and only the first is yours" />
       <ol className="how">
         {steps.map((s, i) => (
@@ -562,7 +565,7 @@ export const REPO = "https://github.com/benedict-drio/quietus";
 
 export function ArmYourWallet({ children }: { children?: React.ReactNode }) {
   return (
-    <section className="sec sec-arm" aria-labelledby="arm-title">
+    <section className="sec sec-arm sheet" aria-labelledby="arm-title">
       <SectionHead id="arm-title" kicker="Use it" title="Arm your wallet," beat="with your own contracts">
         <p>
           Quietus isn&rsquo;t a service you sign up to. Each wallet gets its own QuietusReactive on Lasna and its own delegate on each chain, so arming is one script you run with your own keys. Testnet only.
@@ -602,6 +605,9 @@ export function ArmYourWallet({ children }: { children?: React.ReactNode }) {
           <p>Delegate the wallet to the zero address. Your key never loses control in between.</p>
         </li>
       </ol>
+      <p className="arm-check">
+        Already armed, or curious about a wallet? <a href="#check">Check any wallet&rsquo;s approvals</a> at the top of the page.
+      </p>
       {children}
     </section>
   );
@@ -619,8 +625,8 @@ export function DelegateTerms() {
     { lead: "It comes off in one transaction.", body: <>Delegating your wallet to the zero address removes the code entirely.</> },
   ];
   return (
-    <section className="sec sec-terms" aria-labelledby="terms-title">
-      <SectionHead id="terms-title" kicker="Security model" title="The delegate’s terms," beat="in full">
+    <section className="sec sec-terms sheet" aria-labelledby="terms-title">
+      <SectionHead id="terms-title" kicker="Security" title="The delegate’s terms," beat="in full">
         <p>
           With EIP-7702 your wallet runs <span className="typed">QuietusDelegate</span>&rsquo;s code as its own. That code is small enough to state completely.
         </p>
