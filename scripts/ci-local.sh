@@ -22,6 +22,7 @@ node_major="$(node -p 'process.versions.node.split(".")[0]')"
 step "fresh clone of $SHA (full history, like fetch-depth: 0)"
 git clone -q --no-local "$ROOT" "$WORK/repo"
 git -C "$WORK/repo" checkout -q "$SHA"
+git -C "$WORK/repo" submodule update -q --init --recursive
 cd "$WORK/repo"
 
 step "npm ci";                          npm ci --no-audit --no-fund >/dev/null || fail "npm ci"

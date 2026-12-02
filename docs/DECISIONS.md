@@ -40,3 +40,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** Round 1 (the paper register) was rejected. Round 2 produced three working mockups with the real spike loop (internal/design/explore/round2/: renders, mp4s, ROUND2.md).
 **Proposal:** D3 "Ninety" as the world and first screen: ultramarine field, 100 tiles = 100% of the allowance on a tilted plane, numeral 100 → 90 → 0 at real speed; unlimited approvals are a plane running off the edge. D2's sequence diagram (every arrow a real tx) is redrawn in D3's palette as the proof section. D1 is dropped (a dark look already common in the event, and it needs a caption).
 **Alternatives:** D3 alone; D2 alone (most credible to engineers, least memorable).
+
+## D-008 · Design: a fresh world-first round 3 · 2026-12-02 · accepted · supersedes D-007
+**Context:** The hackathon skill was updated (v2.13.1): directions are invented from the product's own world before references, blue or purple and a grotesque-plus-mono pairing each need a recorded reason, and the builder's taste profile asks for an exciting first draft with the product's object as the hero. D3 "Ninety" (round 2) started from references and used a grotesque display face with a mono and an ultramarine field with no domain reason.
+**Decision:** The user chose a fresh round 3: three concepts from Quietus's world (the discharge of a debt; an approval as a signed authority), checked against the reference bar afterwards and chosen by screenshot. It runs in parallel with the M1 contracts.
+**Alternatives:** D3 hybrid rebuilt to the new rules; D3 as built.
