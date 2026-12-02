@@ -75,23 +75,58 @@ The rules come in three parts, so an implementation preference is never mistaken
 - **Draw the signature component in its domain's notation,** never as a generic card.
 - **No default decoration.** Gradients, glass, heavy shadows, rounded card grids and generic dashboard layouts are used only when the product needs them, and never because they're popular.
 - **References inform decisions; they're never copied.**
+- **The range is open.** These rules guard quality (readable, usable, honest, fast); they never prescribe a look. Restraint and maximalism, minimal and immersive, quiet and loud are all valid when chosen for the product. Nothing here is a template: not the starter's page, not past projects, not the references.
+- **Layouts worth reaching for:**
+  - editorial and magazine compositions, asymmetric and broken grids;
+  - layered and overlapping elements, full-bleed and edge-to-edge sections, split screens;
+  - sticky scrollytelling, horizontal passages;
+  - a canvas or WebGL scene as the page itself;
+  - navigation designed for this product, not a navbar by reflex.
+- **Bespoke components over library defaults:** the signature component, and also the tables, forms, charts, navigation, empty states and receipts, drawn for this product. A library supplies behaviour and accessibility; the look is yours.
 
 ### 7. Type
 
-*Why: a fixed type scale either breaks phones or wastes desktops; a fluid one with floors and ceilings fits both.*
+*Why: type is the cheapest, strongest identity a product has, and the default (a grotesque sans plus a monospace) is what every generated interface already uses. And a fixed scale breaks phones or wastes desktops.*
+
+**Direction: choose a voice, then a pairing.**
+
+- **Start from the domain's voice, not a font list.** Signage and departures suggest a condensed industrial face. Ledgers, payslips and contracts suggest a document serif. Care and consumer products suggest a humanist face. Monospace belongs only where values really are code, hashes or aligned data.
+- **A grotesque plus a mono needs a reason.** It's the generated default. If the product uses it, the reason goes in DECISIONS, and at least one explored pairing uses no grotesque at all.
+- **Use the expressive moves deliberately:**
+  - real contrast of scale (a display size several times the body);
+  - weight contrast, or a serif display over sans text;
+  - variable axes (width, optical size, weight);
+  - case and tracking for labels;
+  - true italics;
+  - numerals as the hero: large tabular figures, old-style figures in prose.
+- **The display face is recognisable at thumbnail size,** in the link preview and the gallery.
+- **As many families as the direction needs, each with a job.** Usually two; more is fine when each earns its place. Self-host them (`next/font`), from an open licence (Google Fonts' OFL) or a free commercial one (Fontshare). Record the source and licence in DECISIONS.
+
+**Mechanics**
 
 - **Sizes are rem, made fluid with `clamp(min, preferred, max)`.** The min is the phone size, the max is the desktop size, and both are rem.
 - **The scale is small and named:** display, h1, h2, h3, lede, body, small, label. Components use the names, never ad-hoc sizes.
 - **Body text is at least 1rem (16 px) on phones,** and inputs too, or iOS zooms the page on focus. Supporting text stays at 0.875rem or more, and only a few labels go down to 0.75rem.
-- **A phone headline fits:** around 2.25–3rem at 375 px, in four lines or fewer. If it doesn't, shorten the headline or lower the minimum.
+- **Text people must read fits the phone:** a headline lands around 2.25–3rem at 375 px, in four lines or fewer. Type used as a graphic (a giant numeral, a wordmark, a word that bleeds off the edge) can be far larger, as long as the primary action stays on the first screen.
 - **Line height tightens as size grows:** around 1.5 for body, 1.1–1.2 for headlines.
 
 ### 8. Colour
 
-*Why: raw colour values drift; semantic tokens keep meaning consistent and make a theme change a one-file job.*
+*Why: near-white with one blue or purple accent is the generated default. A palette drawn from the product's world is identity a judge sees before reading a word. Underneath, semantic tokens keep meaning consistent.*
+
+**Direction: a palette from the product's world.**
+
+- **Derive the palette from the domain's material and place,** never from a UI kit: a document's paper and ink, an industry's signal colour (aviation amber, ledger green), a city at a time of day, a mineral, a fabric. Blue and purple need a reason in DECISIONS.
+- **The ground is a choice.** Paper, stone, ink, night or a full colour field, not white by default. At least one explored palette isn't on a white ground.
+- **Neutrals carry the palette's hue.** Greys are tinted towards the palette (in OKLCH, low chroma at the palette's hue), never pure grey ramps.
+- **Signature colours, each with a job and a name** ("departure amber: something just moved"), recorded in DECISIONS. One or several: a full multi-colour system is fine when every colour's role is defined.
+- **Expression lives in hue, ground and proportion, never in lower contrast.** Every pairing still meets the contrast rules in section 5.
+- **Gradients and texture come from the domain's material** (the sky at dusk for a time-of-day product, paper grain for a ledger), never as filler.
+
+**Mechanics**
 
 - **Components use semantic tokens,** never raw values: `surface`, `surface-raised`, `text`, `text-muted`, `border`, `divider`, `accent`, `success`, `warning`, `danger`. Raw values live only in the token file.
-- **One accent, with a meaning:** the primary action or the product's key state, nothing decorative.
+- **Every accent has a meaning:** the primary action, the product's key states, a category. No colour is filler.
 - **State colours mean the same thing everywhere.** Red is refusal or danger; it never decorates.
 - **A dark theme is a second set of the same tokens,** measured for contrast in its own right.
 - **Build palettes in OKLCH,** so steps look even to the eye, and re-measure contrast whenever a token changes.
@@ -117,8 +152,9 @@ The rules come in three parts, so an implementation preference is never mistaken
 
 *Why: motion that explains cause and effect helps; motion for its own sake slows everyone down.*
 
-- **Motion shows cause and effect,** never decoration.
-- **Feedback motion is short** (about 150–250 ms) and interruptible, and gestures follow springs.
+- **Two kinds of motion, with different rules.** Feedback motion (a press, a toggle, a toast) is short, about 150–250 ms, and interruptible, and gestures follow springs. Expressive motion carries the product's story: scroll-driven sequences, view transitions between states, shared elements that travel, physics, generative or data-driven animation, a scene that reacts. It can be long and bold.
+- **Motion has a reason,** cause and effect or the product's story, never motion added because a library made it easy.
+- **Use the platform's modern tools:** CSS scroll-driven animations and the View Transitions API before heavy libraries; GSAP, Motion or WebGL when the idea needs them. Expressive motion stays within the performance budgets in section 15.
 - **Under `prefers-reduced-motion: reduce`, motion is removed or becomes a fade.**
 
 ---
@@ -130,9 +166,9 @@ The rules come in three parts, so an implementation preference is never mistaken
 *Why: a page built as a scaled desktop picture is oversized everywhere in between, and gets repaired forever.*
 
 - **Mobile-first, validated across the range.** 375 px is the primary design reference: write base styles for it and add `min-width` queries going up. 320 px is the mandatory minimum test, and 360 and 430 px are spot checks.
-- **Layout is flow, not placement.** Flex and grid with content-sized tracks (`minmax`, `fr`, `auto-fit`). Never position page regions at percentages of a mockup, and never scale the page as one picture. A mockup guides the look, never the layout.
+- **Every composition is designed per width, never scaled.** Grid, subgrid, flex, layering, overlap, absolute placement and sticky positioning are all fair, as long as each breakpoint is laid out for its space. The one thing forbidden is positioning page regions at percentages of a mockup and scaling the whole page as one picture. A mockup guides the look, never the layout.
 - **Never size type or layout as a fraction of the width:** no `calc(100vw / N)` units, and no `font-size` in raw `vw`. Viewport units are fine where the viewport is the point: full-bleed sections and backgrounds, full-screen navigation and immersive scenes (`dvh` or `svh` for heights, never `100vh`), and fluid spacing inside `clamp()`.
-- **Content width is capped:** a page container around 72–80rem with at least a 1rem gutter, and running text at 45–75 characters (`max-width: 65ch`).
+- **Running text is capped at 45–75 characters** (`max-width: 65ch`), with at least a 1rem gutter on phones. The composition isn't capped: full-bleed, edge-to-edge and asymmetric layouts are welcome; a centred container is a default for text-heavy pages, not a rule.
 - **Components respond to their container** (`@container`), so a card works in a sidebar and a main column alike.
 - **Long values are decided at design time:** addresses and hashes get a short form (`0x1a2b…9f0e`) or wrap inside a bounded box.
 - **The page never scrolls sideways** from 320 px up. Intentional horizontal interactions are fine inside their own scroll container: data tables, code, charts, timelines, carousels, horizontal navigation.
@@ -171,7 +207,13 @@ The rules come in three parts, so an implementation preference is never mistaken
 - **Layouts survive longer text:** nothing depends on a word's exact width.
 - **Use logical properties** (`margin-inline`, `padding-block`), so a right-to-left layout is a setting, not a rewrite, when one is needed.
 
-### 17. Check as you build, not at the end
+### 17. Two kinds of done
+
+*Why: a feature that works but looks unfinished, or looks finished but doesn't work, loses either way.*
+
+A UI change is done only when both are true: **it works** (real data, every state handled, the gate green) and **it looks like it belongs in a polished product** (checked on screen at 375 and 1440 px, consistent with the rest, nothing placeholder). Neither counts on its own.
+
+### 18. Check as you build, not at the end
 
 *Why: everything above is cheap while building and expensive to retrofit.*
 

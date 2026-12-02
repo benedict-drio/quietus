@@ -187,12 +187,14 @@ for (const vp of [
         const h1 = [...document.querySelectorAll("h1")].find(shown) ??
           textEls.filter((e) => e.getBoundingClientRect().top < innerHeight)
             .sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize))[0];
-        if (!h1) return { h1Size: 0, h1Lines: 0 };
+        if (!h1) return { h1Size: 0, h1Lines: 0, displayFont: "" };
         const cs = getComputedStyle(h1);
         const size = parseFloat(cs.fontSize);
         const lh = parseFloat(cs.lineHeight) || size * 1.2;
-        return { h1Size: Math.round(size), h1Lines: Math.round(h1.getBoundingClientRect().height / lh) };
+        return { h1Size: Math.round(size), h1Lines: Math.round(h1.getBoundingClientRect().height / lh), displayFont: cs.fontFamily.split(",")[0].replace(/["']/g, "").trim() };
       })(),
+      textFont: (() => { const p = [...document.querySelectorAll("p, li")].find((e) => shown(e) && e.innerText.trim().length > 30) ?? document.body;
+        return getComputedStyle(p).fontFamily.split(",")[0].replace(/["']/g, "").trim(); })(),
       // Running text: the median size of visible paragraphs.
       bodySize: (() => {
         const sizes = [...document.querySelectorAll("p, li")].filter(shown).filter((e) => e.innerText.trim().length > 30)
@@ -222,6 +224,7 @@ for (const vp of [
     };
   });
   headline[vp.tag] = m.h1Size;
+  if (vp.tag === "desktop") headline.fonts = [m.displayFont, m.textFont];
   await page.screenshot({ path: path.join(out, `${vp.tag}.png`) });
   report(m.scrollY > 0 ? "FAIL" : "PASS", `${vp.tag}: page stays at the top`,
     m.scrollY > 0 ? `scrolled itself ${m.scrollY}px down, so the first screen isn't the top (often scrollIntoView in a mount effect)` : "yes");
@@ -250,6 +253,16 @@ if (headline.desktop && headline.phone) {
   const ratio = headline.desktop / headline.phone;
   report(ratio > 2.6 ? "FAIL" : "PASS", "Type scales with clamp(), not the window",
     `headline ${headline.phone}px on phone, ${headline.tablet}px on tablet, ${headline.desktop}px on desktop (x${ratio.toFixed(1)}; a scaled mockup grows x3.8)`);
+}
+
+// Typefaces: the generated default is a system or stock grotesque. A deliberate choice is fine,
+// but it should be a choice (design rules, section 7), so this warns rather than fails.
+if (headline.fonts) {
+  const stock = /^(arial|helvetica( neue)?|system-ui|-apple-system|blinkmacsystemfont|segoe ui|roboto|inter|geist|open sans|ui-sans-serif|sans-serif|times( new roman)?|serif)$/i;
+  const [display, text] = headline.fonts;
+  const defaults = [...new Set([display, text].filter((f) => f && stock.test(f)))];
+  report(defaults.length ? "WARN" : "PASS", "Typefaces chosen, not defaulted",
+    `display "${display}", text "${text}"${defaults.length ? `; ${defaults.join(", ")} is a default face: choose one, or record why in DECISIONS` : ""}`);
 }
 
 // 3. The same page with JavaScript off, saved for a look.
