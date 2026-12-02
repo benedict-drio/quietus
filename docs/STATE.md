@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-02 08:30 UTC_
+_Last verified: 2026-12-02 ~10:45 UTC_
 
 **Thesis:** Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
-**Milestone:** M1 contracts done, M2 chain proofs done; the app is left (blocked on the design pick). M1 checkpoint 2026-12-02 17:20 UTC · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** the user picks the round-3 design (A Seal + C's ledger recommended); then build the app's live chain view (last M1 item; the reversal beat on screen closes M2)
+**Milestone:** M1 contracts + M2 chain proofs done; the app (last M1 item, reversal beat on screen) is being built · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
+**Next action:** review and commit the app build (The Seal, D-009, on src/lib/chain.ts), deploy, run ui-audit on production
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -17,6 +17,7 @@ _Last verified: 2026-12-02 08:30 UTC_
 | Retry on-chain: failed delivery → Cron retry landed in 28 s → ack | `loop.py --token <slow token>` | E-006 |
 | Unichain Sepolia: 11/11 loops revoked, max 3 s | `loop.py 10 --chain unichain` | E-007 |
 | 32 contract tests, lint clean (--deny warnings) | `forge test` | E-004 |
+| Chain data layer: /ledger.json assembles all 33 discharges, the retry and 3 refusals from chain | local dev server, 2026-12-02 | 4775325 |
 
 ## Deployed
 | What | Network | Address / URL | Last checked |
@@ -35,7 +36,7 @@ _Last verified: 2026-12-02 08:30 UTC_
 - C-1 the thesis: qualified (say "on testnet")
 
 ## Open questions
-- D-007 design pick: the user (2026-12-02)
+- none
 
-## Funds (testnet, deployer 0x2DaD…9871)
-- Sepolia ~0.25 ETH · Base Sepolia ~0.18 ETH · Lasna ~4.1 lREACT (checked 2026-11-30)
+## Funds (testnet)
+- Deployer: Sepolia ~0.05 ETH · Base Sepolia ~0.15 · Unichain ~0.07 · Lasna ~4.9 lREACT · QuietusReactive 6.69 lREACT (2026-12-02). Each loop costs the RC about 0.1 lREACT (Cron subscribe/unsubscribe churn).
