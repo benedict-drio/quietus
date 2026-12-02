@@ -1,0 +1,13 @@
+{
+  "wallet": "0x00f231E4F01F782F3aeE42bba286952D9228139D",
+  "lasnaChainId": "5318007",
+  "baseSepoliaChainId": "84532",
+  "unichainSepoliaChainId": "1301",
+  "baseSepoliaCallbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
+  "reactive": "0x536b25cbcaC6f9CE68a8c6698df61D2903049B83",
+  "baseSepoliaDelegate": "0x4b4416284Cb2375600EbAAf9B4Deb59826929eDC",
+  "baseSepoliaTestErc20": "0x27EC1F49c5caC95D97155F6e5B5Eb441b87a0fCB",
+  "walletFundedTx": "0x8fe055bce09ec7c1e4fa2d3400f47528f7d923a47dccf8bc38d8e8e7767ae104",
+  "baseSepoliaDelegationTx": "0xcdc0f3a68cb4212e9b099aa2f4bca8f8da33a853fdd5aa8472188fe7a1a80b2a",
+  "baseSepoliaReserveTx": "0x19f1abf70038dac81f4398ed316544a5d2ef882987715b808f7858a4e84c906e"
+}

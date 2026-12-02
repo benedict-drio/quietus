@@ -21,6 +21,16 @@ Mainnets and testnets cannot be mixed in one reactive loop (docs: origins-and-de
 | Lasna faucet (Sepolia side) | `0x9b9BB25f1A81078C544C829c5EB7822d747Cf434` | dev.reactive.network/reactive-mainnet | `request(address)` payable; 1 ETH → 100 lREACT, max 5 ETH per tx | 0.05 ETH → lREACT credited within seconds, 2026-11-30 |
 | Base Sepolia L1StandardBridge (on Sepolia) | `0xfd0Bf71F60660E2f608ed56e1659C450eB113120` | docs.base.org contract addresses | `depositETH(uint32,bytes)` payable | `version()` = 2.8.0, `OTHER_BRIDGE` = `0x4200…0010`; 0.2 ETH arrived in 328 s, 2026-11-30 |
 
+## Quietus deployments (testnet; source of truth: contracts/deployments/testnet.json)
+| What | Network | Address |
+|---|---|---|
+| QuietusReactive (watches Base Sepolia + Unichain Sepolia) | Lasna | `0x536b25cbcaC6f9CE68a8c6698df61D2903049B83` |
+| QuietusDelegate | Base Sepolia | `0x4b4416284Cb2375600EbAAf9B4Deb59826929eDC` |
+| QuietusTestToken (QTT, anyone can mint) | Base Sepolia | `0x27EC1F49c5caC95D97155F6e5B5Eb441b87a0fCB` |
+| Protected wallet (7702-delegated to QuietusDelegate) | Base Sepolia | `0x00f231E4F01F782F3aeE42bba286952D9228139D` |
+
+QuietusDelegate `Revoked(address,address)` topic0: `0xc336937d058cc0fc95b7491390ffcf122da8cf400512d9714a76f644aa8955b7`.
+
 ## Event topics
 | Event | topic0 |
 |---|---|
@@ -46,6 +56,8 @@ Mainnets and testnets cannot be mixed in one reactive loop (docs: origins-and-de
 - Reaction cost is about 0.016 lREACT (MCP `get_rc_health`). One spike callback cost about 0.00000066 ETH from reserves.
 
 ## Traps
+- Pinned libraries (git submodules in contracts/lib): reactive-lib-omni v0.1.0 (3ade0dc), OpenZeppelin v5.7.0, forge-std v1.17.0. The local CI clones with `submodule update --init --recursive`.
+- forge-lint inline suppressions apply to the line where a finding starts: build multi-line arguments in a local first, so the call is one line.
 - `forge create` treats every value after `--constructor-args` as an argument: put it **last**, or it swallows `--rpc-url` and silently falls back to localhost.
 - `https://sepolia.base.org` returns 403 to requests with no user agent (Python urllib's default). Send one.
 - Base Sepolia makes 200 ms blocks: use timestamps for timers. Block timestamps have 1 s resolution, so loop latency in seconds is coarse; also report blocks.

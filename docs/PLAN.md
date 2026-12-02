@@ -26,9 +26,9 @@ Work resumed 2026-12-02 08:07 UTC, earlier than the paused single-day plan assum
 - [ ] Design direction locked: done when ≥3 reference captures are in `internal/design/bar/` and `impeccable shape` output is recorded
 
 ### M1 · Walking skeleton (due 2026-12-02 17:20 UTC)
-- [ ] `contracts/` Foundry project (reactive-lib-omni, OpenZeppelin), with gate commands in CI: done when CI's contracts job is green
-- [ ] `QuietusReactive` + `QuietusDelegate` with tests for every guard and failure path: done when `forge test` passes, including forged caller, foreign RC, ERC-721 log and duplicate log
-- [ ] Deploy to Lasna + Base Sepolia, delegate a fresh wallet: done when one approve → pull → revoke loop has 4 hashes in EVIDENCE
+- [x] `contracts/` Foundry project (reactive-lib-omni, OpenZeppelin), with gate commands in CI: done when CI's contracts job is green (local CI gate: `npm run ci:local`)
+- [x] `QuietusReactive` + `QuietusDelegate` with tests for every guard and failure path: done when `forge test` passes, including forged caller, foreign RC, ERC-721 log and duplicate log (E-004)
+- [x] Deploy to Lasna + Base Sepolia, delegate a fresh wallet: done when one approve → pull → revoke loop has 4 hashes in EVIDENCE (E-003)
 - [ ] App reads the wallet's approvals and revokes from chain (no backend): done when the deployed page shows that loop, labelled with chain and block
 
 ### M2–M5
