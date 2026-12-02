@@ -55,3 +55,13 @@ Append-only. To change a decision, add a new entry that supersedes it.
 ## D-010 · Fonts and their licences · 2026-12-02 · accepted
 **Decision:** Libre Caslon Display and Text (display and text), UnifrakturMaguntia (the wordmark and "Quietus est" only), and Courier Prime (values and hashes only), all from Google Fonts under the SIL Open Font License 1.1. The page loads them through next/font. The link-preview image renderer can't use next/font, so Libre Caslon Display and UnifrakturMaguntia are also committed as TTFs in `src/app/og-fonts/`, with their OFL texts beside them.
 **Why:** a legal serif and a notarial blackletter come from the product's world (D-009), not the grotesque-plus-mono default.
+
+## D-011 · Reading sections become parchment sheets on the leather desk · 2026-12-02 · accepted
+**Context:** Every text pairing passes WCAG AAA on the green ground (body 13.2:1, secondary 8.4:1), but the leather grain sits behind all the text, and the page is about 16 phone screens of light-on-dark reading. The user asked whether the green fights legibility; the taste profile says "calm surfaces for reading; drama in the imagery".
+**Decision:** The hero (the desk, the seal, "Quietus est") stays on the dark leather. The long proof sections (the record, how it works, the delegate's terms, arm your wallet) are drawn as parchment documents lying on the desk: dark ink on a light, flat paper surface, with the leather visible around them. Colour meanings carry over (gilt = discharged, crimson = refused, vermilion = authority in force), re-checked for contrast on parchment.
+**Alternatives:** keep the green and calm it (no grain behind text); leave it as is.
+
+## D-012 · "Your approvals": Blockscout finds candidates, the chain decides · 2026-12-02 · accepted
+**Context:** Both cold judges scored the first screen 2/3 because a visitor can't do anything with their own wallet. Listing an address's standing approvals needs Approval logs across every token contract. The public RPCs refuse address-less getLogs ("Please specify an address") and cap ranges at 50,000 blocks.
+**Decision:** Blockscout's public Etherscan-compatible logs API (base-sepolia and unichain-sepolia; CORS *, 10 requests a second) finds the candidate (token, spender) pairs from `Approval(owner = address)` logs. Each pair's current allowance, token symbol and decimals are then read from chain over RPC, so the index only suggests and every value shown is a chain read at a stated block. Results are cached per address. If the index is unreachable, the page says so rather than showing an empty list.
+**Alternatives:** the armed check only (doesn't answer "what about my wallet"); scanning RPC logs per token contract (impossible without knowing the tokens).

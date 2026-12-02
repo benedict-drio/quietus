@@ -504,3 +504,136 @@ export async function readArmed(address: Address) {
     }),
   ) as Record<ChainKey, { delegated: boolean; delegate: Address | null; hasOtherCode: boolean }>;
 }
+
+// ------------------------------------------------------------------ your approvals (D-012)
+//
+// Blockscout's index finds candidate (token, spender) pairs from Approval(owner = address) logs;
+// every allowance, symbol and decimals shown is then read from chain. The index only suggests.
+
+const BLOCKSCOUT: Record<ChainKey, string> = {
+  "base-sepolia": "https://base-sepolia.blockscout.com",
+  "unichain-sepolia": "https://unichain-sepolia.blockscout.com",
+};
+const APPROVAL_T0 = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925";
+const ALLOWANCE = [parseAbiItem("function allowance(address owner, address spender) view returns (uint256)")] as const;
+const UNLIMITED_FLOOR = 2n ** 255n; // anything this large is an "unlimited" approval in practice
+const MAX_PAIRS = 40;
+
+export type StandingApproval = {
+  chain: ChainKey;
+  token: Token;
+  spender: Address;
+  /** Current allowance read from chain, in base units. */
+  allowance: bigint;
+  unlimited: boolean;
+  /** The most recent Approval that set it. */
+  granted: { block: number; tx: Hash };
+};
+
+export type ChainApprovals = {
+  /** Approvals with a non-zero allowance right now. */
+  standing: StandingApproval[];
+  /** Pairs found that are already at zero. */
+  ended: number;
+  /** Distinct (token, spender) pairs the index returned (capped at MAX_PAIRS). */
+  pairs: number;
+  /** Block at which allowances were read. */
+  readBlock: number;
+  /** Set when the index or chain couldn't be read; the list is then incomplete. */
+  error?: string;
+};
+
+export type ApprovalsView = {
+  address: Address;
+  armed: Record<ChainKey, { delegated: boolean; delegate: Address | null; quietus: boolean }>;
+  chains: Record<ChainKey, ChainApprovals>;
+  readAt: string;
+};
+
+type BlockscoutLog = { address: string; topics: (string | null)[]; data: string; blockNumber: string; logIndex: string; transactionHash: string };
+
+async function indexApprovalLogs(chain: ChainKey, owner: Address): Promise<BlockscoutLog[]> {
+  const topic1 = `0x${owner.slice(2).toLowerCase().padStart(64, "0")}`;
+  const url = `${BLOCKSCOUT[chain]}/api?module=logs&action=getLogs&fromBlock=0&toBlock=latest&topic0=${APPROVAL_T0}&topic1=${topic1}&topic0_1_opr=and`;
+  const res = await fetch(url, { headers: { "user-agent": "quietus" } });
+  if (!res.ok) throw new Error(`index answered ${res.status}`);
+  const body = (await res.json()) as { status: string; message: string; result: BlockscoutLog[] | string };
+  if (!Array.isArray(body.result)) {
+    if (/no (records|logs) found/i.test(body.message)) return [];
+    throw new Error(`index: ${String(body.result).slice(0, 80)}`);
+  }
+  return body.result;
+}
+
+async function tokenInfo(chain: ChainKey, address: Address): Promise<Token> {
+  const [symbol, decimals] = await Promise.all([
+    firstAnswer(chain, (c) => c.readContract({ address, abi: ERC20, functionName: "symbol" })).catch(() => "?"),
+    firstAnswer(chain, (c) => c.readContract({ address, abi: ERC20, functionName: "decimals" })).catch(() => 18),
+  ]);
+  return { address, symbol, decimals: Number(decimals) };
+}
+
+async function chainApprovals(chain: ChainKey, owner: Address): Promise<ChainApprovals> {
+  let readBlock = 0;
+  try {
+    const [logs, head] = await Promise.all([indexApprovalLogs(chain, owner), firstAnswer(chain, (c) => c.getBlockNumber())]);
+    readBlock = Number(head);
+    // ERC-20 Approval has three topics; ERC-721's has a fourth (tokenId), so it's skipped.
+    const latest = new Map<string, BlockscoutLog>();
+    for (const l of logs) {
+      if (l.topics.length > 3 && l.topics[3]) continue;
+      if (!l.topics[2]) continue;
+      const k = `${l.address.toLowerCase()}:${l.topics[2].toLowerCase()}`;
+      const prev = latest.get(k);
+      const order = (x: BlockscoutLog) => BigInt(x.blockNumber) * 100_000n + BigInt(x.logIndex || "0x0");
+      if (!prev || order(l) > order(prev)) latest.set(k, l);
+    }
+    const pairs = [...latest.values()].sort((a, b) => Number(BigInt(b.blockNumber) - BigInt(a.blockNumber))).slice(0, MAX_PAIRS);
+    const read = await settleInGroups(pairs, 8, async (l) => {
+      const token = l.address as Address;
+      const spender = `0x${l.topics[2]!.slice(26)}` as Address;
+      const allowance = await firstAnswer(chain, (c) =>
+        c.readContract({ address: token, abi: ALLOWANCE, functionName: "allowance", args: [owner, spender], blockNumber: head }),
+      );
+      return { token, spender, allowance, log: l };
+    });
+    const ok = read.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    const standingRaw = ok.filter((r) => r.allowance > 0n);
+    const tokens = new Map<string, Token>();
+    await Promise.all(
+      [...new Set(standingRaw.map((r) => r.token.toLowerCase()))].map(async (t) => tokens.set(t, await tokenInfo(chain, t as Address))),
+    );
+    return {
+      standing: standingRaw.map((r) => ({
+        chain,
+        token: tokens.get(r.token.toLowerCase())!,
+        spender: r.spender,
+        allowance: r.allowance,
+        unlimited: r.allowance >= UNLIMITED_FLOOR,
+        granted: { block: Number(BigInt(r.log.blockNumber)), tx: r.log.transactionHash as Hash },
+      })),
+      ended: ok.length - standingRaw.length,
+      pairs: pairs.length,
+      readBlock,
+      ...(ok.length < pairs.length ? { error: `${pairs.length - ok.length} allowance reads failed` } : {}),
+    };
+  } catch (e) {
+    return { standing: [], ended: 0, pairs: 0, readBlock, error: e instanceof Error ? e.message : "unreadable" };
+  }
+}
+
+export async function readApprovals(address: Address): Promise<ApprovalsView> {
+  "use cache";
+  cacheLife("minutes");
+  const chains = Object.keys(CHAINS) as ChainKey[];
+  const [armed, ...perChain] = await Promise.all([readArmed(address), ...chains.map((c) => chainApprovals(c, address))]);
+  const known = (c: ChainKey, d: Address | null) => !!d && d.toLowerCase() === ADDRESSES.delegate[c].toLowerCase();
+  return {
+    address,
+    armed: Object.fromEntries(
+      chains.map((c) => [c, { delegated: armed[c].delegated, delegate: armed[c].delegate, quietus: known(c, armed[c].delegate) }]),
+    ) as ApprovalsView["armed"],
+    chains: Object.fromEntries(chains.map((c, i) => [c, perChain[i]])) as Record<ChainKey, ChainApprovals>,
+    readAt: new Date().toISOString(),
+  };
+}

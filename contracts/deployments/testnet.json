@@ -19,5 +19,8 @@
   "unichainSepoliaDelegationTx": "0x53c26780faed00954b6478cceb2c46b92493e3f01aebde6c906002dbc6efadb7",
   "unichainSepoliaReserveTx": "0x2f835767b88b2ed00e02e7074701861bc482a21210326ed1736f3719f8a0dfe9",
   "baseSepoliaSlowRevokeErc20": "0xFc8F4a20E1F2c769e6b9B7a2676511f8c6B6c94B",
-  "reactiveDeployBlock": "9760832"
+  "reactiveDeployBlock": "9760832",
+  "controlWallet": "0xDEDF02d0D1E36De456eb3ca0B0d91DeE6557B1Fc",
+  "controlApproveTx": "0x71c366afdd939294c74384bf8b5c4ff9f60ed1d76b1bf31fb7dcb5198debff4d",
+  "controlPullTx": "0xa3bdd00f8e81cd4e22a9a312fdee686fb7599bfdede2974891ff642e0a62f9dd"
 }
