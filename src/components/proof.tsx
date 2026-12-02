@@ -20,11 +20,15 @@ import {
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
-export function Tx({ step, label }: { step: Pick<Step, "chain" | "tx">; label?: string }) {
+export function Tx({ step, label, logs }: { step: Pick<Step, "chain" | "tx">; label?: string; logs?: boolean }) {
   return (
-    <a className="tx typed" href={txUrl(step)} target="_blank" rel="noopener noreferrer">
+    <a className="tx typed" href={`${txUrl(step)}${logs ? "#eventlog" : ""}`} target="_blank" rel="noopener noreferrer">
       {label ?? shortHash(step.tx)}
-      <span className="sr-only"> (transaction on {CHAIN_NAME[step.chain]}, opens the explorer)</span>
+      {logs && <span className="tx-logs">logs</span>}
+      <span className="sr-only">
+        {" "}
+        ({logs ? "event logs of the " : ""}transaction on {CHAIN_NAME[step.chain]}, opens the explorer)
+      </span>
       <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false">
         <path d="M4 2.5h5.5V8M9.2 2.8 2.5 9.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
       </svg>
@@ -32,16 +36,22 @@ export function Tx({ step, label }: { step: Pick<Step, "chain" | "tx">; label?: 
   );
 }
 
-function Prov({ step }: { step: Step }) {
+function Prov({ step, from, logs }: { step: Step; from?: number; logs?: boolean }) {
   return (
     <span className="prov">
+      {from !== undefined && (
+        <span className="prov-offset typed" title={`${CHAIN_NAME[step.chain]}'s clock`}>
+          {step.time - from >= 0 ? "+" : "−"}
+          {num(Math.abs(step.time - from))} s
+        </span>
+      )}
       <span>
         {CHAIN_NAME[step.chain]} <span className="typed">{block(step.block)}</span>
       </span>
       <time className="typed" dateTime={isoOf(step.time)}>
         {utc(step.time)}
       </time>
-      <Tx step={step} />
+      <Tx step={step} logs={logs} />
     </span>
   );
 }
@@ -126,7 +136,7 @@ export function OnTheRecord({ d, refusal }: { d: Discharge; refusal: Refusal | n
     <section className="sec sec-record" aria-labelledby="record-title">
       <SectionHead id="record-title" kicker="The proof" title="On the record," beat="by the chain">
         <p>
-          The latest discharge, step by step. Each line is a transaction you can open on its explorer. Times are each chain&rsquo;s own block time, so Lasna and {CHAIN_NAME[d.chain]} can differ by a second.
+          The latest discharge, step by step. Each line is a transaction you can open on its explorer. The offset is seconds from first use, and each time is its own chain&rsquo;s block time, so a Lasna entry can read a second earlier than the {CHAIN_NAME[d.chain]} step it follows.
         </p>
       </SectionHead>
       <ol className="record">
@@ -141,31 +151,16 @@ export function OnTheRecord({ d, refusal }: { d: Discharge; refusal: Refusal | n
             <p className="entry-value typed" aria-label={typeof r.value === "string" && r.value !== "—" ? `${r.value} ${sym} remaining` : undefined}>
               {r.value}
             </p>
-            <Prov step={r.step} />
+            <Prov step={r.step} from={d.firstUse.time} />
           </li>
         ))}
-        {refusal && (
+        {refusal && own && (
           <li className="entry" data-kind="refused">
             <span className="entry-n" aria-hidden="true">
               {ROMAN[rows.length]}.
             </span>
             <p className="entry-text">
-              <b className="entry-word">Refused</b>{" "}
-              {own ? (
-                <>The spender tried again. The chain reverted it: the allowance is zero.</>
-              ) : (
-                <>
-                  The latest second pull on record. After an earlier discharge of {refusal.token?.symbol ?? "the token"} on {CHAIN_NAME[refusal.chain]}
-                  {refusal.after && (
-                    <>
-                      {" "}
-                      (<Tx step={refusal.after} label={block(refusal.after.block)} />)
-                    </>
-                  )}
-                  , the same spender tried to take {refusal.amount !== null && refusal.token ? amountExact(refusal.amount, refusal.token.decimals) : "more"}
-                  {refusal.amount === 1n ? ", the smallest amount there is" : ""}. The chain reverted it.
-                </>
-              )}
+              <b className="entry-word">Refused</b> The spender tried again. The chain reverted it: the allowance is zero.
             </p>
             <p className="entry-value typed">
               <span className="void-stamp">Void</span>
@@ -174,6 +169,28 @@ export function OnTheRecord({ d, refusal }: { d: Discharge; refusal: Refusal | n
           </li>
         )}
       </ol>
+      {refusal && !own && (
+        <div className="also" aria-labelledby="also-title">
+          <p id="also-title" className="also-head">
+            On an earlier run · a second pull, refused
+          </p>
+          <p className="entry-value typed" style={{ gridColumn: 2, gridRow: "1 / span 2" }}>
+            <span className="void-stamp">Void</span>
+          </p>
+          <p className="entry-text">
+            After an earlier discharge of {refusal.token?.symbol ?? "the token"} on {CHAIN_NAME[refusal.chain]}
+            {refusal.after && (
+              <>
+                {" "}
+                at <Tx step={refusal.after} label={block(refusal.after.block)} />
+              </>
+            )}
+            , the same spender tried to take {refusal.amount !== null && refusal.token ? amountExact(refusal.amount, refusal.token.decimals) : "more"}
+            {refusal.amount === 1n ? ", the smallest amount there is" : ""}. The chain reverted it.
+          </p>
+          <Prov step={refusal} />
+        </div>
+      )}
     </section>
   );
 }
@@ -200,7 +217,11 @@ export function WhenItFails({ d }: { d: Discharge }) {
       t: f.time,
       word: "Delivery failed",
       kind: "refused",
-      text: <>The revoke reverted inside the wallet, and the callback proxy logged a CallbackFailure. No acknowledgement came back.</>,
+      text: (
+        <>
+          The revoke reverted inside the wallet. The outer transaction succeeds; the failure is its CallbackFailure log. No acknowledgement came back.
+        </>
+      ),
       step: f,
     })),
     ...d.ordered.slice(1).map((o, k) => ({
@@ -272,7 +293,7 @@ export function WhenItFails({ d }: { d: Discharge }) {
               <p>
                 <b className="entry-word">{e.word}</b> {e.text}
               </p>
-              <Prov step={e.step} />
+              <Prov step={e.step} logs={e.kind === "refused"} />
             </li>
           ))}
         </ol>
@@ -430,7 +451,10 @@ function Vignette({ step }: { step: 1 | 2 | 3 | 4 }) {
   );
 }
 
-export function HowItWorks() {
+export function HowItWorks({ ledger }: { ledger: Ledger }) {
+  const medians = (Object.keys(CHAINS) as (keyof typeof CHAINS)[])
+    .filter((c) => ledger.stats.perChain[c].medianSeconds !== null)
+    .map((c) => `${num(ledger.stats.perChain[c].medianSeconds!)} s on ${CHAINS[c].name}`);
   const steps: { title: string; body: React.ReactNode }[] = [
     {
       title: "You sign an approval, as you always have.",
@@ -467,7 +491,7 @@ export function HowItWorks() {
   ];
   return (
     <section className="sec sec-how" aria-labelledby="how-title">
-      <SectionHead id="how-title" kicker="How it works" title="Four steps," beat="none of them yours" />
+      <SectionHead id="how-title" kicker="How it works" title="Four steps," beat="and only the first is yours" />
       <ol className="how">
         {steps.map((s, i) => (
           <li key={i} className="how-step">
@@ -489,35 +513,96 @@ export function HowItWorks() {
           Ending an approval at its first use means watching the chain for that use and answering at once. Without Reactive&rsquo;s subscriptions and callbacks, that watcher is a bot on someone&rsquo;s server, and to revoke for you it needs authority over your wallet.
         </p>
         <table className="why-table">
-          <caption className="sr-only">Revoking with a bot compared with revoking through Reactive</caption>
+          <caption className="sr-only">What each way of limiting an approval leaves open, and what it costs</caption>
           <thead>
             <tr>
-              <th scope="col">
-                <span className="sr-only">Question</span>
-              </th>
-              <th scope="col">With a revoke bot</th>
-              <th scope="col">With Quietus on Reactive</th>
+              <th scope="col">Approach</th>
+              <th scope="col">What stays open</th>
+              <th scope="col">What it costs you</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Who watches the chain</th>
-              <td>A server you have to trust to stay up and honest</td>
-              <td>Reactive Network, subscribed to your wallet&rsquo;s own events</td>
+              <th scope="row">Approve the exact amount</th>
+              <td>The approval until it is spent in full; an unlimited approval never is.</td>
+              <td>Editing the amount in your wallet before every approval</td>
             </tr>
             <tr>
-              <th scope="row">Who signs the revoke</th>
-              <td>A key holding authority over your wallet</td>
-              <td>Your wallet itself, only when Reactive&rsquo;s callback proxy delivers our contract&rsquo;s order</td>
+              <th scope="row">Revoke by hand (revoke.cash and others)</th>
+              <td>Everything, until you remember to revoke</td>
+              <td>A transaction you sign and pay for, for each approval</td>
             </tr>
             <tr>
-              <th scope="row">What that authority can do</th>
-              <td>Whatever it was granted</td>
-              <td>Set one of your allowances to zero. Nothing else</td>
+              <th scope="row">Permit2 expiry</th>
+              <td>The Permit2 allowance until the expiry the app sets; your token approval to Permit2 itself stays. Only for apps that use Permit2</td>
+              <td>Nothing extra, where it applies</td>
+            </tr>
+            <tr>
+              <th scope="row">A revoke bot</th>
+              <td>Nothing, while it runs</td>
+              <td>A key with authority over your wallet, on a server you trust to stay up and honest</td>
+            </tr>
+            <tr className="why-ours">
+              <th scope="row">Quietus</th>
+              <td>The approval until its first use, then nothing. Measured median, first use to revoke: {medians.join(", ")}</td>
+              <td>
+                Any outflow of a token ends every approval of that token, so an active trader re-approves before each swap. Testnet only, unaudited
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------ Arm your wallet
+
+export const REPO = "https://github.com/benedict-drio/quietus";
+
+export function ArmYourWallet({ children }: { children?: React.ReactNode }) {
+  return (
+    <section className="sec sec-arm" aria-labelledby="arm-title">
+      <SectionHead id="arm-title" kicker="Use it" title="Arm your wallet," beat="with your own contracts">
+        <p>
+          Quietus isn&rsquo;t a service you sign up to. Each wallet gets its own QuietusReactive on Lasna and its own delegate on each chain, so arming is one script you run with your own keys. Testnet only.
+        </p>
+      </SectionHead>
+      <ol className="arm-steps">
+        <li>
+          <h3 className="arm-title">Get the code</h3>
+          <p>
+            Clone{" "}
+            <a href={REPO} target="_blank" rel="noopener noreferrer">
+              benedict-drio/quietus
+            </a>
+            . You need Foundry and Python 3.
+          </p>
+          <pre className="arm-code">
+            <code>git clone {REPO}</code>
+          </pre>
+        </li>
+        <li>
+          <h3 className="arm-title">Fill in .env</h3>
+          <p>
+            Copy <code>.env.example</code> to <code>.env</code>. Set <code>WALLET_PK</code> and <code>WALLET_ADDR</code> for the wallet to protect, <code>DEPLOYER_PK</code> for the key that pays for the deploys, and <code>SPENDER_ADDR</code> for any second address the demo loop can pull to. Fund the deployer with testnet ETH on Base Sepolia and Unichain Sepolia, and with lREACT on Lasna.
+          </p>
+        </li>
+        <li>
+          <h3 className="arm-title">Run the deploy</h3>
+          <pre className="arm-code">
+            <code>UNICHAIN=1 contracts/script/deploy.sh</code>
+          </pre>
+          <p>
+            It deploys your QuietusReactive on Lasna, funded with 2 lREACT, and a QuietusDelegate on each chain bound to it. It signs the EIP-7702 delegation from your wallet, checks the wallet&rsquo;s code now points at the delegate, and prepays 0.005 ETH of callback fees per chain. It also deploys a test token and funds a test spender so you can run a loop; the delegate needs neither.
+          </p>
+        </li>
+        <li>
+          <h3 className="arm-title">Disarm, any time</h3>
+          <p>Delegate the wallet to the zero address. Your key never loses control in between.</p>
+        </li>
+      </ol>
+      {children}
     </section>
   );
 }
@@ -625,7 +710,9 @@ export function Standing({ ledger }: { ledger: Ledger }) {
             </div>
           </dl>
           <p className="standing-read">
-            Read <time dateTime={ledger.readAt}>{readAtLabel(ledger.readAt)}</time>
+            Read <time dateTime={ledger.readAt}>{readAtLabel(ledger.readAt)}</time>, at heads Base Sepolia{" "}
+            <span className="typed">{block(ledger.heads["base-sepolia"])}</span>, Unichain Sepolia{" "}
+            <span className="typed">{block(ledger.heads["unichain-sepolia"])}</span> and Lasna <span className="typed">{block(ledger.heads.lasna)}</span>.
           </p>
         </div>
         <div className="limits">
@@ -653,14 +740,17 @@ export function Standing({ ledger }: { ledger: Ledger }) {
 // ------------------------------------------------------------------ Footer
 
 export function SiteFooter({ ledger }: { ledger: Ledger }) {
-  const rows: { name: string; where: string; chain: keyof typeof CHAINS | "lasna"; address: string }[] = [
-    { name: "QuietusReactive", where: LASNA.name, chain: "lasna", address: ADDRESSES.reactive },
-    { name: "QuietusDelegate", where: CHAINS["base-sepolia"].name, chain: "base-sepolia", address: ADDRESSES.delegate["base-sepolia"] },
-    { name: "QuietusDelegate", where: CHAINS["unichain-sepolia"].name, chain: "unichain-sepolia", address: ADDRESSES.delegate["unichain-sepolia"] },
-    { name: "Demo wallet", where: CHAINS["base-sepolia"].name, chain: "base-sepolia", address: ADDRESSES.wallet },
-    { name: "Demo wallet", where: CHAINS["unichain-sepolia"].name, chain: "unichain-sepolia", address: ADDRESSES.wallet },
-    { name: "Callback proxy", where: CHAINS["base-sepolia"].name, chain: "base-sepolia", address: ADDRESSES.callbackProxy["base-sepolia"] },
-    { name: "Callback proxy", where: CHAINS["unichain-sepolia"].name, chain: "unichain-sepolia", address: ADDRESSES.callbackProxy["unichain-sepolia"] },
+  const groups: { where: string; chain: keyof typeof CHAINS | "lasna"; rows: { name: string; address: string }[] }[] = [
+    { where: LASNA.name, chain: "lasna", rows: [{ name: "QuietusReactive", address: ADDRESSES.reactive }] },
+    ...(Object.keys(CHAINS) as (keyof typeof CHAINS)[]).map((c) => ({
+      where: CHAINS[c].name,
+      chain: c,
+      rows: [
+        { name: "QuietusDelegate", address: ADDRESSES.delegate[c] },
+        { name: "Demo wallet", address: ADDRESSES.wallet },
+        { name: "Callback proxy", address: ADDRESSES.callbackProxy[c] },
+      ],
+    })),
   ];
   return (
     <footer className="foot" aria-labelledby="foot-title">
@@ -672,6 +762,9 @@ export function SiteFooter({ ledger }: { ledger: Ledger }) {
           Contracts and data
         </h2>
         <p className="foot-json">
+          <a href={REPO} target="_blank" rel="noopener noreferrer">
+            Source on GitHub
+          </a>
           Everything on this page, as JSON:{" "}
           <a href="/ledger.json" className="typed">
             /ledger.json
@@ -681,18 +774,24 @@ export function SiteFooter({ ledger }: { ledger: Ledger }) {
           </span>
         </p>
       </div>
-      <ul className="addresses">
-        {rows.map((r, i) => (
-          <li key={i}>
-            <span className="addr-name">{r.name}</span>
-            <span className="addr-where">{r.where}</span>
-            <a className="typed addr-link" href={addressUrl(r.chain, r.address as `0x${string}`)} target="_blank" rel="noopener noreferrer">
-              {short(r.address)}
-              <span className="sr-only"> on {r.where}, opens the explorer</span>
-            </a>
-          </li>
+      <div className="addresses">
+        {groups.map((g) => (
+          <div key={g.where} className="addr-group">
+            <h3 className="addr-chain">{g.where}</h3>
+            <ul>
+              {g.rows.map((r) => (
+                <li key={r.name}>
+                  <span className="addr-name">{r.name}</span>
+                  <a className="typed addr-link" href={addressUrl(g.chain, r.address as `0x${string}`)} target="_blank" rel="noopener noreferrer">
+                    {short(r.address)}
+                    <span className="sr-only"> on {g.where}, opens the explorer</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
       <p className="foot-note">Testnet software. Unaudited. No mocks: every value above was read from Base Sepolia, Unichain Sepolia and Reactive Lasna.</p>
     </footer>
   );

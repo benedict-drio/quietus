@@ -3,7 +3,7 @@ _Last verified: 2026-12-02 ~14:45 UTC_
 
 **Thesis:** Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
 **Milestone:** M1 + M2 done; next M3 UI pass (due 2026-12-04 12:53 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** M3 UI pass: impeccable critique + polish, Emil's motion pass, a keyboard/VoiceOver/200% zoom pass, then /benchmark judge on the first screen
+**Next action:** a second cold judge on the deployed M3 build, then close M3; then M4 (README proof, film)
 **Blocked on:** nothing
 
 ## Works (verified this session)
@@ -30,7 +30,8 @@ _Last verified: 2026-12-02 ~14:45 UTC_
 
 ## Broken or unverified
 - GitHub Actions: `startup_failure` on the private repo (account-level); the gate runs locally until the repo is public (CONTEXT traps)
-- Not yet done: manual keyboard-only, VoiceOver and 200% zoom checks (M3)
+- Screen-reader check used the accessibility tree as a proxy, not VoiceOver
+- The repo link and the Arm steps need the repo public (flip on submission day, D-005)
 
 ## Claims not yet verified
 - C-1 the thesis: qualified (say "on testnet")

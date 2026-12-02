@@ -473,3 +473,34 @@ export const txUrl = (s: Pick<Step, "chain" | "tx">) =>
   `${s.chain === "lasna" ? LASNA.explorer : CHAINS[s.chain].explorer}/tx/${s.tx}`;
 export const addressUrl = (chain: ChainKey | "lasna", a: Address) =>
   `${chain === "lasna" ? LASNA.explorer : CHAINS[chain].explorer}/address/${a}`;
+
+/**
+ * The three chain heads, read fresh: a light read (three calls) that the live indicator polls, so
+ * "Live" never shows a head older than about ten seconds while the heavy ledger stays cached.
+ */
+export async function readHeads(): Promise<{ heads: Ledger["heads"]; readAt: string }> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 5, expire: 60 });
+  const [l, b, u] = await Promise.all([
+    lasna.getBlockNumber(),
+    firstAnswer("base-sepolia", (c) => c.getBlockNumber()),
+    firstAnswer("unichain-sepolia", (c) => c.getBlockNumber()),
+  ]);
+  return {
+    heads: { lasna: Number(l), "base-sepolia": Number(b), "unichain-sepolia": Number(u) },
+    readAt: new Date().toISOString(),
+  };
+}
+
+/** What EIP-7702 delegation, if any, an address carries on each destination chain. */
+export async function readArmed(address: Address) {
+  const chains = Object.keys(CHAINS) as ChainKey[];
+  const codes = await Promise.all(chains.map((c) => firstAnswer(c, (cl) => cl.getCode({ address }))));
+  return Object.fromEntries(
+    chains.map((c, i) => {
+      const code = (codes[i] ?? "0x").toLowerCase();
+      const delegate = code.startsWith("0xef0100") && code.length === 48 ? (`0x${code.slice(8)}` as Address) : null;
+      return [c, { delegated: delegate !== null, delegate, hasOtherCode: !delegate && code !== "0x" }];
+    }),
+  ) as Record<ChainKey, { delegated: boolean; delegate: Address | null; hasOtherCode: boolean }>;
+}

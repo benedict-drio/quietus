@@ -6,5 +6,5 @@ import { SealUnbroken } from "./seal-unbroken";
 export async function Signature() {
   const last = await readLastState();
   if (!last.value) return <SealUnbroken readAt={last.readAt} />;
-  return <SignatureLive d={last.value} blockSeconds={last.blockSeconds} readAt={last.readAt} />;
+  return <SignatureLive d={last.value} blockSeconds={last.blockSeconds} readAt={last.readAt} explorer={last.explorer} />;
 }

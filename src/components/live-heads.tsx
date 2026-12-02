@@ -11,8 +11,8 @@ import { block } from "@/lib/format";
 type Heads = { lasna: number; "base-sepolia": number; "unichain-sepolia": number };
 type Props = { heads: Heads; readAt: string; latestTx: string | null };
 
-const POLL_MS = 6000;
-const STALE_S = 300;
+const POLL_MS = 5000;
+const STALE_S = 15;
 
 function ago(s: number) {
   if (s < 60) return `${Math.max(0, Math.round(s))} s ago`;
@@ -37,19 +37,27 @@ export function LiveHeads({ heads: initialHeads, readAt: initialReadAt, latestTx
   useEffect(() => {
     let timer = 0;
     let alive = true;
+    let ticks = 0;
     const poll = async () => {
       try {
-        const res = await fetch("/ledger.json", { cache: "no-store" });
+        // The heads are read fresh (cached a few seconds at most); the heavy ledger only every
+        // fourth tick, to notice a newer discharge.
+        const res = await fetch("/heads.json", { cache: "no-store" });
         if (!res.ok) throw new Error(String(res.status));
-        const j = (await res.json()) as { heads: Heads; readAt: string; latest: { acknowledged: { tx: string } } | null };
+        const h = (await res.json()) as { heads: Heads; readAt: string };
         if (!alive) return;
         setFailed(false);
-        setHeads(j.heads);
-        if (j.readAt !== lastRead.current) {
-          lastRead.current = j.readAt;
-          setReadAt(j.readAt);
+        setHeads(h.heads);
+        if (h.readAt !== lastRead.current) {
+          lastRead.current = h.readAt;
+          setReadAt(h.readAt);
           setBeat((b) => b + 1);
         }
+        if (ticks++ % 4 !== 0) return;
+        const lr = await fetch("/ledger.json", { cache: "no-store" });
+        if (!lr.ok) return;
+        const j = (await lr.json()) as { latest: { acknowledged: { tx: string } } | null };
+        if (!alive) return;
         const tx = j.latest?.acknowledged.tx ?? null;
         if (tx && tx !== latest.current) {
           latest.current = tx;
@@ -87,7 +95,7 @@ export function LiveHeads({ heads: initialHeads, readAt: initialReadAt, latestTx
     <div className="live" data-state={state}>
       <p className="live-status">
         <span className="live-dot" key={beat} aria-hidden="true" />
-        <span className="live-word">{state === "live" ? "Live" : state === "stale" ? "Stale" : "Offline"}</span>
+        <span className="live-word">{state === "live" ? "Live" : state === "stale" ? "Delayed" : "Offline"}</span>
         <span className="live-when">
           <span className="live-when-prefix">{prefix}</span>
           <time dateTime={readAt}>{when}</time>
@@ -99,7 +107,7 @@ export function LiveHeads({ heads: initialHeads, readAt: initialReadAt, latestTx
           <dd className="typed">{block(heads["base-sepolia"])}</dd>
         </div>
         <div>
-          <dt>Unichain</dt>
+          <dt>Unichain Sepolia</dt>
           <dd className="typed">{block(heads["unichain-sepolia"])}</dd>
         </div>
         <div>

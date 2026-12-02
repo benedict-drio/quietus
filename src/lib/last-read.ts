@@ -18,7 +18,7 @@ export type LastRead<T> = {
   source: string;
 };
 
-export async function readLastState(): Promise<LastRead<Discharge | null> & { blockSeconds: number }> {
+export async function readLastState(): Promise<LastRead<Discharge | null> & { blockSeconds: number; explorer: string }> {
   const ledger = await readLedger();
   const d = ledger.latest;
   return {
@@ -26,5 +26,6 @@ export async function readLastState(): Promise<LastRead<Discharge | null> & { bl
     readAt: ledger.readAt,
     source: d ? `${CHAINS[d.chain].name}, block ${block(d.discharged.block)}` : "no discharge recorded yet",
     blockSeconds: d ? CHAINS[d.chain].blockSeconds : 1,
+    explorer: d ? CHAINS[d.chain].explorer : "",
   };
 }

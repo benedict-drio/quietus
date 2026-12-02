@@ -8,20 +8,22 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Discharge } from "@/lib/chain";
-import { amount, amountWords, block, CHAIN_NAME, isUnlimited, num, readAtLabel, short } from "@/lib/format";
+import { amount, amountWords, block, CHAIN_NAME, isoOf, isUnlimited, num, readAtLabel, short, utc, utcDate } from "@/lib/format";
 import { beads, fracture, waxOutline } from "@/lib/seal-geometry";
 
-type Phase = "sealed" | "used" | "ordered" | "discharged";
+type Phase = "rewind" | "sealed" | "used" | "ordered" | "discharged";
 
 export type SignatureProps = {
   d: Discharge;
   /** The destination chain's block time, for a sub-second interval. */
   blockSeconds: number;
   readAt: string;
+  /** The destination chain's explorer, so every block on the first screen opens its transaction. */
+  explorer: string;
 };
 
 // The timeline of a replay, in seconds. Only the crack's duration is real; the rest is staging.
-const REWIND = 0.8;
+const REWIND = 0.7;
 const HOLD = 1.1;
 const SETTLE = 1.8;
 
@@ -50,7 +52,8 @@ function tapePaths(s: number) {
   return [left, right] as const;
 }
 
-export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
+export function SignatureLive({ d, blockSeconds, readAt, explorer }: SignatureProps) {
+  const txHref = (tx: string) => `${explorer}/tx/${tx}`;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (s: string) => `q${uid}${s}`;
 
@@ -88,6 +91,9 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
   const tailR = useRef<SVGGElement>(null);
   const label = useRef<HTMLDivElement>(null);
   const clock = useRef<HTMLElement>(null);
+  const stageClock = useRef<HTMLElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+  const glint = useRef<SVGCircleElement>(null);
   const light = useRef<SVGFEPointLightElement>(null);
 
   const raf = useRef(0);
@@ -138,6 +144,16 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
         branchEls.current.forEach((b, i) => {
           if (b) b.style.strokeDashoffset = String(reduce ? 0 : 1 - clamp((p - crack.branches[i].at) / 0.1));
         });
+        // A glint of fresh fracture at the running tip, so the crack reads at a glance.
+        const g = glint.current;
+        if (g) {
+          const k = Math.max(1, crack.stops.findIndex((v) => v >= p));
+          const f = (p - crack.stops[k - 1]) / Math.max(1e-6, crack.stops[k] - crack.stops[k - 1]);
+          const [ax, ay] = crack.line[k - 1], [bx, by] = crack.line[k];
+          g.setAttribute("cx", (ax + (bx - ax) * f).toFixed(1));
+          g.setAttribute("cy", (ay + (by - ay) * f).toFixed(1));
+          g.style.opacity = !reduce && t >= P && u < 1 ? "1" : "0";
+        }
       }
 
       // Wax crumbs fall from the break under gravity.
@@ -175,11 +191,14 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
       }
 
       // The clock counts the real interval, on the destination chain's clock.
-      if (clock.current) {
-        clock.current.textContent = t < P ? "—" : t < D ? `${(t - P).toFixed(2)} s` : spent;
-      }
+      const ticking = t < P ? "—" : t < D ? `${(t - P).toFixed(2)} s` : spent;
+      if (clock.current) clock.current.textContent = ticking;
+      if (stageClock.current) stageClock.current.textContent = ticking;
+      // The stage narrates the state in the label's place until Quietus est is entered, so the
+      // numbers are on screen with the seal even where the docket sits below the fold.
+      if (status.current) status.current.style.opacity = String(lb ? 1 - Number(lb.style.opacity || 0) : 0);
 
-      const next: Phase = t < P ? "sealed" : t < P + orderAt ? "used" : t < D ? "ordered" : "discharged";
+      const next: Phase = t < R0 ? "rewind" : t < P ? "sealed" : t < P + orderAt ? "used" : t < D ? "ordered" : "discharged";
       if (next !== phaseRef.current) {
         phaseRef.current = next;
         setPhase(next);
@@ -277,14 +296,14 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
 
   const [tl, tr] = tapePaths(1);
 
-  const rows: { key: Phase; label: string; value: bigint; at: number }[] = [
-    { key: "sealed", label: "Granted", value: d.granted.amount, at: d.granted.block },
-    { key: "used", label: "After first use", value: afterUse, at: d.firstUse.block },
-    { key: "discharged", label: "Discharged", value: 0n, at: d.discharged.block },
+  const rows: { key: Phase; label: string; value: bigint; at: number; tx: string }[] = [
+    { key: "sealed", label: "Granted", value: d.granted.amount, at: d.granted.block, tx: d.granted.tx },
+    { key: "used", label: "After first use", value: afterUse, at: d.firstUse.block, tx: d.firstUse.tx },
+    { key: "discharged", label: "Discharged", value: 0n, at: d.discharged.block, tx: d.discharged.tx },
   ];
-  const current = phase === "ordered" ? "used" : phase;
+  const current = phase === "ordered" ? "used" : phase === "rewind" ? "sealed" : phase;
   const at = rows.findIndex((r) => r.key === current);
-  const big = phase === "sealed" ? d.granted.amount : phase === "discharged" ? 0n : afterUse;
+  const big = phase === "sealed" || phase === "rewind" ? d.granted.amount : phase === "discharged" ? 0n : afterUse;
 
   const description = `Wax seal on an approval of ${amount(d.granted.amount, dec)} ${sym} to spender ${d.spender}, granted at ${chain} block ${num(d.granted.block)}. First used at block ${num(d.firstUse.block)}, when ${amount(d.firstUse.amount, dec)} ${sym} was taken. The wallet broke the seal ${spent.toLowerCase()} and ${num(d.blocks)} blocks later, at block ${num(d.discharged.block)}: the allowance is zero.`;
 
@@ -452,6 +471,7 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
               <g clipPath={`url(#${id("clipBlob")})`}>
                 <path ref={(el) => void (el && (crackMain.current[0] = el))} d={crack.d} pathLength={1} className="crack-core" />
                 <path ref={(el) => void (el && (crackMain.current[1] = el))} d={crack.d} pathLength={1} className="crack-lip" transform="translate(1.1 0.9)" />
+                <circle ref={glint} r="3.2" className="crack-glint" style={{ opacity: 0 }} />
                 {crack.branches.map((b, i) => (
                   <path key={i} ref={(el) => void (el && (branchEls.current[i] = el))} d={b.d} pathLength={1} className="crack-branch" />
                 ))}
@@ -462,6 +482,26 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
             </svg>
           </div>
 
+          <p className="stage-status" ref={status} aria-hidden="true" style={{ opacity: 0 }} data-phase={phase}>
+            {phase === "rewind" && (
+              <>
+                Replaying {chain} <span className="typed">{block(d.granted.block)}</span> → <span className="typed">{block(d.discharged.block)}</span>
+              </>
+            )}
+            {phase === "sealed" && (
+              <>
+                <b>In force</b> <span className="typed">{amount(d.granted.amount, dec)} {sym}</span>
+              </>
+            )}
+            {(phase === "used" || phase === "ordered") && (
+              <>
+                <b>Used once</b> <span className="typed">{amount(afterUse, dec)} {sym}</span> in force ·{" "}
+                <b className="typed stage-clock" ref={stageClock}>
+                  0.00 s
+                </b>
+              </>
+            )}
+          </p>
           <div className="quit" ref={label}>
             <b className="quit-word">
               <span>Quietus est</span>
@@ -471,12 +511,41 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
             </span>
           </div>
         </div>
+        <div className="stage-actions">
+          <button type="button" className="btn" onClick={() => {
+              if (playing) return skip();
+              // Bring the seal into view first: the replay is only worth watching where it plays.
+              const r = stage.current?.getBoundingClientRect();
+              if (r && (r.top < 0 || r.bottom > innerHeight)) stage.current?.scrollIntoView({ block: "center", behavior: env.current.reduce ? "auto" : "smooth" });
+              if (env.current.reduce) reducedReplay();
+              else play(true);
+            }}>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+              {playing ? (
+                <path d="M5 4l7 6-7 6zM13 4h2.2v12H13z" fill="currentColor" />
+              ) : (
+                <path d="M10 3.5a6.5 6.5 0 1 1-6.1 4.3M3.4 3.6v4.6h4.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              )}
+            </svg>
+            {playing ? "Skip to the end" : "Replay at the speed it happened"}
+          </button>
+          <p className="docket-note">
+            The crack runs for the real {crackSeconds === d.seconds ? spent.toLowerCase() : `${crackSeconds.toFixed(1)} s`} between pull and revoke, on {chain}&rsquo;s clock.
+          </p>
+        </div>
         <figcaption className="stage-caption">
-          <span>
-            Latest discharge · {sym} on {chain} · seal broken at <span className="typed">{block(d.discharged.block)}</span>
+          <span className="stage-terms">
+            The wax is impressed with the approval&rsquo;s real terms: {amount(d.granted.amount, dec)} {sym} to{" "}
+            <span className="typed">{short(d.spender)}</span>, granted at <span className="typed">{block(d.granted.block)}</span>.{" "}
+            <i lang="la">Quietus est</i>: &ldquo;it is discharged&rdquo;.
           </span>
           <span>
-            Read from chain <time dateTime={readAt}>{readAtLabel(readAt)}</time>
+            Latest discharge, <time dateTime={isoOf(d.discharged.time)}>{utc(d.discharged.time)}, {utcDate(d.discharged.time)}</time> · seal broken on {chain} at{" "}
+            <a className="typed" href={txHref(d.discharged.tx)} target="_blank" rel="noopener noreferrer">
+              {block(d.discharged.block)}
+              <span className="sr-only"> (the revoke transaction, opens the explorer)</span>
+            </a>{" "}
+            · read from chain <time dateTime={readAt}>{readAtLabel(readAt)}</time>
           </span>
         </figcaption>
         <p id={id("desc")} className="sr-only">
@@ -487,19 +556,27 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
       <div className="docket" data-phase={phase}>
         <div className="docket-head">
           <p className="label">
-            Authority remaining
+            <span className="long">Authority remaining</span>
+            <span className="short" aria-hidden="true">
+              Remaining
+            </span>
             <span className="docket-to">
               {sym} → <span className="typed">{short(d.spender)}</span>
             </span>
           </p>
           <p className="docket-clock">
-            <span className="label">Since first use</span>
+            <span className="label">
+              <span className="long">Since first use</span>
+              <span className="short" aria-hidden="true">
+                Since use
+              </span>
+            </span>
             <b className="typed" ref={clock}>
               {spent}
             </b>
           </p>
         </div>
-        <p className={`docket-big typed ${phase === "discharged" ? "is-discharged" : "is-in-force"}`} key={phase === "ordered" ? "used" : phase}>
+        <p className={`docket-big typed ${phase === "discharged" ? "is-discharged" : "is-in-force"}`} key={current}>
           {amount(big, dec)}
           <small> {sym}</small>
         </p>
@@ -508,12 +585,15 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
             <li key={r.key} data-state={i === at ? "current" : i < at ? "past" : "future"} data-kind={r.key}>
               <span className="docket-row-label">{r.label}</span>
               <span className="typed docket-row-value">{amount(r.value, dec)}</span>
-              <span className="typed docket-row-block">{block(r.at)}</span>
+              <a className="typed docket-row-block" href={txHref(r.tx)} target="_blank" rel="noopener noreferrer">
+                {block(r.at)}
+                <span className="sr-only"> ({r.label.toLowerCase()} transaction on {chain}, opens the explorer)</span>
+              </a>
             </li>
           ))}
         </ol>
         <p className="docket-state" aria-live="off">
-          {phase === "sealed" && (
+          {(phase === "sealed" || phase === "rewind") && (
             <>
               <b className="word-in-force">Sealed</b> in force since {chain} <span className="typed">{block(d.granted.block)}</span>
             </>
@@ -534,21 +614,6 @@ export function SignatureLive({ d, blockSeconds, readAt }: SignatureProps) {
             </>
           )}
         </p>
-        <div className="docket-actions">
-          <button type="button" className="btn" onClick={() => (playing ? skip() : env.current.reduce ? reducedReplay() : play(true))}>
-            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
-              {playing ? (
-                <path d="M5 4l7 6-7 6zM13 4h2.2v12H13z" fill="currentColor" />
-              ) : (
-                <path d="M10 3.5a6.5 6.5 0 1 1-6.1 4.3M3.4 3.6v4.6h4.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              )}
-            </svg>
-            {playing ? "Skip to the end" : "Replay at the speed it happened"}
-          </button>
-          <p className="docket-note">
-            The crack runs for the real {crackSeconds === d.seconds ? spent.toLowerCase() : `${crackSeconds.toFixed(1)} s`} between pull and revoke, on {chain}&rsquo;s clock.
-          </p>
-        </div>
         <p className="sr-only" aria-live="polite">
           {announce}
         </p>

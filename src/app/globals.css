@@ -50,6 +50,7 @@
   --leather-deep: oklch(0.215 0.04 162);
   --leather-raised: var(--color-surface-raised);
   --rule: var(--color-divider);
+  --border: var(--color-border);
   --parchment: var(--color-text);
   --parchment-dim: var(--color-text-muted);
 
@@ -68,9 +69,9 @@
   --wax-floor-hi: oklch(0.6 0.195 31);
   --wax-floor: oklch(0.48 0.185 27);
   --wax-design: oklch(0.52 0.19 28);
-  --tape: oklch(0.6 0.15 12);
-  --tape-dark: oklch(0.45 0.13 12);
-  --tape-light: oklch(0.74 0.11 14);
+  --tape: oklch(0.47 0.12 27);
+  --tape-dark: oklch(0.35 0.1 25);
+  --tape-light: oklch(0.62 0.1 32);
   --gilt-hi: oklch(0.93 0.07 92);
   --gilt-lo: oklch(0.7 0.11 76);
   --shadow: oklch(0.12 0.03 165);
@@ -185,7 +186,7 @@
   font-weight: 700;
 }
 .skip:focus {
-  top: 0.5rem;
+  top: 4.75rem;
 }
 
 .word-in-force,
@@ -207,9 +208,7 @@
 /* ------------------------------------------------------------------ masthead */
 
 .masthead {
-  max-width: var(--container-page);
-  margin-inline: auto;
-  padding: 1rem var(--gutter) 0.875rem;
+  padding-block: 1rem 0.875rem;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
@@ -311,15 +310,18 @@
 /* ------------------------------------------------------------------ hero */
 
 main > section,
-.foot {
-  max-width: var(--container-page);
+.foot,
+.masthead,
+.toc {
+  width: min(100% - 2 * var(--gutter), var(--container-page));
+  max-width: none;
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: 0;
 }
 
 .hero {
   display: grid;
-  grid-template-areas: "thesis" "stage" "docket" "lede";
+  grid-template-areas: "thesis" "stage" "lede" "actions" "docket" "caveat";
   padding-top: clamp(1.75rem, 1rem + 3vw, 3rem);
   padding-bottom: clamp(3rem, 2rem + 4vw, 5rem);
 }
@@ -359,8 +361,8 @@ main > section,
 @media (min-width: 64rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
-    grid-template-areas: "thesis stage" "lede stage" "docket stage";
-    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "thesis stage" "lede stage" "actions stage" "docket stage" "caveat stage";
+    grid-template-rows: auto auto auto auto 1fr;
     column-gap: clamp(1.5rem, -2rem + 5vw, 4rem);
     align-items: start;
     min-height: min(54rem, calc(100svh - 5rem));
@@ -498,12 +500,16 @@ main > section,
 }
 .crack-core {
   stroke: var(--wax-deep);
-  stroke-width: 3.6;
+  stroke-width: 5;
 }
 .crack-lip {
-  stroke: var(--wax-sheen);
-  stroke-width: 1;
-  opacity: 0.6;
+  stroke: var(--wax-interior);
+  stroke-width: 1.8;
+  opacity: 0.9;
+}
+.crack-glint {
+  fill: var(--wax-sheen);
+  filter: drop-shadow(0 0 4px oklch(0.9 0.08 50));
 }
 .crack-branch {
   stroke: var(--wax-deep);
@@ -707,7 +713,10 @@ main > section,
   text-align: right;
 }
 .docket-rows li[data-state="future"] {
-  opacity: 0.4;
+  opacity: 0.72;
+}
+.docket-rows li[data-state="future"] .docket-row-value {
+  color: var(--parchment-dim);
 }
 .docket-rows li[data-state="current"] {
   border-inline-start-color: var(--in-force);
@@ -735,6 +744,7 @@ main > section,
   gap: 0.75rem 1.25rem;
 }
 .docket-note {
+  text-wrap: pretty;
   font-size: var(--text-small);
   color: var(--parchment-dim);
   max-width: 30ch;
@@ -786,9 +796,11 @@ main > section,
 }
 .kicker {
   margin-bottom: 0.75rem;
+  white-space: nowrap;
 }
 .kicker::before {
-  content: "§\00a0";
+  content: "§";
+  margin-inline-end: 0.4em;
   font-family: var(--font-text), serif;
   letter-spacing: 0;
 }
@@ -852,6 +864,7 @@ main > section,
   padding-top: 0.1em;
 }
 .entry-text {
+  max-width: 68ch;
   font-size: 1.0625rem;
   line-height: 1.5;
   text-wrap: pretty;
@@ -939,6 +952,7 @@ main > section,
 }
 .retry-unit span,
 .measure-unit span {
+  line-height: 1.45;
   font-size: var(--text-small);
   color: var(--parchment-dim);
   max-width: 22ch;
@@ -1062,6 +1076,8 @@ main > section,
     flex-direction: column;
     gap: 0.5rem;
     grid-row: span 2;
+    position: sticky;
+    top: 2rem;
   }
 }
 
@@ -1129,7 +1145,8 @@ main > section,
 }
 .tallies li {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) 2.5rem;
+  grid-template-columns: 3rem auto auto;
+  justify-content: start;
   align-items: center;
   gap: 0.75rem;
   padding-block: 0.375rem;
@@ -1139,7 +1156,7 @@ main > section,
   color: var(--parchment-dim);
 }
 .tally-n {
-  text-align: right;
+  text-align: left;
   font-weight: 700;
 }
 .tally {
@@ -1574,4 +1591,431 @@ main > section,
   .live-when time {
     min-width: 9ch;
   }
+}
+
+/* ------------------------------------------------------------------ M3 UI pass */
+
+/* The stage narrates the state in the label's slot until Quietus est is entered. */
+.stage-status {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1.1rem;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 0.5rem 0.9rem;
+  background: var(--leather-deep);
+  border-block: 1px solid color-mix(in oklch, var(--in-force) 55%, transparent);
+  font-size: var(--text-small);
+  color: var(--parchment);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 0.5rem 1.2rem oklch(0.12 0.03 165 / 0.5);
+}
+.stage-status b {
+  font-weight: 700;
+  font-size: var(--text-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--in-force);
+  margin-inline-end: 0.3em;
+}
+.stage-status .stage-clock {
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--parchment);
+  margin: 0;
+}
+.stage-status[data-phase="rewind"] {
+  border-color: var(--rule);
+  color: var(--parchment-dim);
+  font-style: italic;
+}
+.stage-caption {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.stage-terms {
+  color: var(--parchment);
+}
+
+/* A verifiable next step, and the claim's one caveat, beside the claim. */
+.hero-actions {
+  grid-area: actions;
+  margin-top: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  position: relative;
+  z-index: 2;
+}
+.btn-primary {
+  background: var(--parchment);
+  border-color: var(--parchment);
+  color: var(--leather-deep);
+  font-style: normal;
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--color-text-muted);
+    border-color: var(--color-text-muted);
+  }
+}
+.btn-link {
+  text-decoration: none;
+}
+.hero-caveat {
+  grid-area: caveat;
+  margin-top: 1.25rem;
+  max-width: 38rem;
+  font-size: var(--text-small);
+  color: var(--parchment-dim);
+  position: relative;
+  z-index: 2;
+}
+.hero-caveat b {
+  color: var(--parchment);
+  font-weight: 700;
+}
+
+/* Section index: § marks as anchors. */
+
+.toc ol {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  column-gap: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-small);
+  color: var(--parchment-dim);
+  text-decoration: none;
+}
+.toc a::before {
+  content: "§";
+  margin-inline-end: 0.35em;
+  color: var(--rule);
+}
+.toc a:hover {
+  color: var(--parchment);
+}
+.sec-title {
+  scroll-margin-top: 2rem;
+}
+
+/* Also on record: a refusal from an earlier discharge, outside the numbered sequence. */
+.also {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  padding: 1.125rem 1.25rem 0.5rem;
+  border: 1px solid color-mix(in oklch, var(--refused) 45%, transparent);
+  border-inline-start-width: 3px;
+}
+.also .prov {
+  grid-column: 1 / -1;
+}
+.also-head {
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--refused);
+  margin-bottom: 0.375rem;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.entry-text .typed,
+.also .typed {
+  line-height: 1;
+}
+
+/* Phones: drop the block heads from the masthead (they live in Status), tighten the docket head,
+   and set each How-it-works drawing beside its step instead of above it. */
+@media (max-width: 47.99rem) {
+  .live-heads {
+    display: none;
+  }
+  .docket-head .label {
+    letter-spacing: 0.08em;
+  }
+  .how-step {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+  .how-step .vignette {
+    grid-row: span 3;
+    margin: 0.25rem 0 0;
+  }
+}
+@media (max-width: 399px) {
+  .docket-clock .label,
+  .docket-head > .label {
+    white-space: nowrap;
+  }
+}
+
+/* Replay sits directly under the seal it replays. */
+.stage-actions {
+  margin-top: 0.75rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+.stage-actions .docket-note {
+  max-width: 34ch;
+}
+.docket-row-block {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block: -0.75rem;
+  color: var(--parchment-dim);
+}
+.docket-row-block:hover {
+  color: var(--parchment);
+}
+.stage-caption a {
+  color: var(--parchment);
+}
+.label .short {
+  display: none;
+}
+@media (max-width: 479px) {
+  .docket-head .label .long {
+    display: none;
+  }
+  .docket-head .label .short {
+    display: inline;
+  }
+}
+
+/* Record offsets and log links. */
+.prov-offset {
+  font-weight: 700;
+  color: var(--parchment);
+  min-width: 4ch;
+}
+.tx-logs {
+  font-family: var(--font-text), serif;
+  font-style: italic;
+  font-size: 0.85em;
+  color: var(--parchment-dim);
+  margin-inline-start: 0.2em;
+}
+.why-table thead th:first-child {
+  width: 24%;
+}
+.why-ours th,
+.why-ours td {
+  color: var(--parchment) !important;
+  border-top: 1px solid var(--parchment-dim);
+}
+.why-ours th {
+  font-style: normal !important;
+  font-weight: 700 !important;
+}
+@media (max-width: 47.99rem) {
+  .why-table thead {
+    display: none;
+  }
+  .why-table td:nth-child(2)::before {
+    content: "What stays open";
+  }
+  .why-table td:nth-child(3)::before {
+    content: "What it costs you";
+  }
+}
+
+/* Arm your wallet. */
+.arm-steps {
+  list-style: none;
+  padding: 0;
+  counter-reset: arm;
+  display: grid;
+  gap: 1.75rem 3rem;
+}
+@media (min-width: 64rem) {
+  .arm-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.arm-steps li {
+  counter-increment: arm;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--parchment-dim);
+  min-width: 0;
+}
+.arm-title {
+  font-family: var(--font-display), serif;
+  font-weight: 400;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  color: var(--parchment);
+  margin-bottom: 0.5rem;
+}
+.arm-title::before {
+  content: counter(arm, upper-roman) ".";
+  font-family: var(--font-text), serif;
+  font-style: italic;
+  font-size: 0.8em;
+  color: var(--parchment-dim);
+  margin-inline-end: 0.5em;
+}
+.arm-steps a {
+  color: var(--parchment);
+}
+.arm-code {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  background: var(--leather-deep);
+  border-inline-start: 2px solid var(--rule);
+}
+.arm-code code {
+  background: none;
+  padding: 0;
+  color: var(--parchment);
+  white-space: pre;
+}
+.armed {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 3px double var(--rule);
+  max-width: 46rem;
+}
+.armed-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.armed-input {
+  flex: 1 1 18rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--leather-deep);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--parchment);
+}
+.armed-input::placeholder {
+  color: var(--parchment-dim);
+}
+.armed-example {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--parchment-dim);
+  font: italic 400 var(--text-small) var(--font-text), serif;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.armed-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 1rem;
+}
+.armed-list li {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: 0.625rem;
+  border-top: 1px solid var(--rule);
+}
+.armed-list span {
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--parchment-dim);
+}
+.armed-list b {
+  font-weight: 400;
+}
+.armed-list li[data-armed="yes"] b::before {
+  content: "✓ ";
+}
+.armed-note,
+.armed-error {
+  margin-top: 0.75rem;
+  font-size: var(--text-small);
+  color: var(--parchment-dim);
+}
+.armed-error {
+  color: var(--refused);
+}
+
+/* Footer contracts, grouped by chain. */
+.addresses {
+  display: grid;
+  gap: 1.5rem 3rem;
+}
+@media (min-width: 48rem) {
+  .addresses {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.addr-chain {
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--parchment-dim);
+  padding-bottom: 0.5rem;
+}
+.addr-group ul {
+  list-style: none;
+  padding: 0;
+}
+.addr-group li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.addr-group .addr-link {
+  grid-row: auto;
+  grid-column: auto;
+}
+
+/* The narrowest phones: a smaller seal, so the parted halves stay on screen. */
+@media (max-width: 359px) {
+  .seal-box {
+    width: 74cqi;
+  }
+}
+/* A transaction link inside a sentence stays inline, so it never stretches the line. */
+.entry-text .tx {
+  display: inline;
+  min-height: 0;
 }

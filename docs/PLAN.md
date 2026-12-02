@@ -33,7 +33,7 @@ Work resumed 2026-12-02 08:07 UTC, earlier than the paused single-day plan assum
 
 ### M2–M5
 - [x] M2: ack + Cron retry proven on-chain (E-006); Unichain Sepolia live (E-007); ≥20 measured loops (E-005); real reverted second pull (E-003, E-005). The reversal beat is on screen: the record ends in the reverted second pull (E-008)
-- M3: UI pass
+- M3: UI pass. Done 2026-12-02: impeccable critique + polish, motion pass, a11y (keyboard, accessibility tree, 200% zoom, 320/1920), all ten cold-judge fixes, ui-audit with no FAIL lines. Open: a masked first-screen comparison and a second cold judge after deploy
 - M4: README proof, video
 - M5: flip the repo public (D-005), then submit
 
