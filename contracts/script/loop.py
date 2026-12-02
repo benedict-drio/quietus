@@ -195,6 +195,11 @@ def main():
         rec = one_loop(second and i == count - 1)
         with open(OUT, "a") as f:
             f.write(json.dumps(rec) + "\n")
+        if rec.get("secondPullTx"):
+            rp = os.path.join(ROOT, "contracts", "deployments", "refusals.json")
+            refs = json.load(open(rp))
+            refs["refusals"].append({"chain": rec["chain"], "tx": rec["secondPullTx"]})
+            json.dump(refs, open(rp, "w"), indent=2)
         print(f"loop {i + 1}/{count}: pull {rec['pullTx'][:10]}… -> revoke {rec['revokeTx'][:10]}… "
               f"{rec['blocks']} blocks, {rec['seconds']} s, allowance {rec['allowanceAfter']}"
               + (f", second pull status {rec.get('secondPullStatus')} {rec.get('secondPullTx')}" if "secondPullTx" in rec else ""))

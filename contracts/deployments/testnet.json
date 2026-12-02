@@ -18,5 +18,6 @@
   "unichainSepoliaMintTx": "0x205097286c556460581b9ffd08a8544d5ed409b0803d6928182416ed5354ebde",
   "unichainSepoliaDelegationTx": "0x53c26780faed00954b6478cceb2c46b92493e3f01aebde6c906002dbc6efadb7",
   "unichainSepoliaReserveTx": "0x2f835767b88b2ed00e02e7074701861bc482a21210326ed1736f3719f8a0dfe9",
-  "baseSepoliaSlowRevokeErc20": "0xFc8F4a20E1F2c769e6b9B7a2676511f8c6B6c94B"
+  "baseSepoliaSlowRevokeErc20": "0xFc8F4a20E1F2c769e6b9B7a2676511f8c6B6c94B",
+  "reactiveDeployBlock": "9760832"
 }

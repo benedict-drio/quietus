@@ -1,0 +1,17 @@
+{
+  "note": "Second pulls sent by contracts/script/loop.py after a revoke. Reverted txs emit no logs, so their hashes are recorded here; the app re-reads each receipt from chain.",
+  "refusals": [
+    {
+      "chain": "base-sepolia",
+      "tx": "0xdbac600d84368c33e5a71e524015014b717383ea751bc0d1fc928b651fe937fa"
+    },
+    {
+      "chain": "base-sepolia",
+      "tx": "0x7822d05b18eb43451198636f9b1f36ea565ffdeed5e066d9c1294f61249b7c7f"
+    },
+    {
+      "chain": "unichain-sepolia",
+      "tx": "0xc716d6eb520d8607a8f579fcc53607182189fc64f63827c25cf49df08fcb6ebb"
+    }
+  ]
+}
