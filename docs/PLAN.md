@@ -32,7 +32,7 @@ Work resumed 2026-12-02 08:07 UTC, earlier than the paused single-day plan assum
 - [ ] App reads the wallet's approvals and revokes from chain (no backend): done when the deployed page shows that loop, labelled with chain and block
 
 ### M2–M5
-- M2: ack + Cron retry; Unichain Sepolia; latency harness (≥20 loops)
+- [x] M2: ack + Cron retry proven on-chain (E-006); Unichain Sepolia live (E-007); ≥20 measured loops (E-005); real reverted second pull (E-003, E-005). Remaining for M2: the reversal beat on screen (needs the app)
 - M3: UI pass
 - M4: README proof, video
 - M5: flip the repo public (D-005), then submit

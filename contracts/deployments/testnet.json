@@ -9,5 +9,14 @@
   "baseSepoliaTestErc20": "0x27EC1F49c5caC95D97155F6e5B5Eb441b87a0fCB",
   "walletFundedTx": "0x8fe055bce09ec7c1e4fa2d3400f47528f7d923a47dccf8bc38d8e8e7767ae104",
   "baseSepoliaDelegationTx": "0xcdc0f3a68cb4212e9b099aa2f4bca8f8da33a853fdd5aa8472188fe7a1a80b2a",
-  "baseSepoliaReserveTx": "0x19f1abf70038dac81f4398ed316544a5d2ef882987715b808f7858a4e84c906e"
+  "baseSepoliaReserveTx": "0x19f1abf70038dac81f4398ed316544a5d2ef882987715b808f7858a4e84c906e",
+  "unichainSepoliaCallbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
+  "unichainSepoliaDelegate": "0x47d474BcAD99862662a4d52a964828506D662556",
+  "unichainSepoliaTestErc20": "0x237d4bC4c4f212f95f7d09f5Ba7299777e92d3a5",
+  "unichainSepoliaWalletFundedTx": "0x3af351ebfeac8477223ff78581cd4a2e6e46faa638fef0b3076d432cc4e3e120",
+  "unichainSepoliaSpenderFundedTx": "0xe6fdd5793a6be0d0f42ba38c67cbcc345c3685cc749611fe2c225031987a2b5f",
+  "unichainSepoliaMintTx": "0x205097286c556460581b9ffd08a8544d5ed409b0803d6928182416ed5354ebde",
+  "unichainSepoliaDelegationTx": "0x53c26780faed00954b6478cceb2c46b92493e3f01aebde6c906002dbc6efadb7",
+  "unichainSepoliaReserveTx": "0x2f835767b88b2ed00e02e7074701861bc482a21210326ed1736f3719f8a0dfe9",
+  "baseSepoliaSlowRevokeErc20": "0xFc8F4a20E1F2c769e6b9B7a2676511f8c6B6c94B"
 }

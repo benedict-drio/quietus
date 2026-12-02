@@ -4,7 +4,7 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 ## Claims
 | # | Claim (verbatim) | Appears in | Proof | Status | Checked |
 |---|---|---|---|---|---|
-| C-1 | Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have. | site h1, repo description, (planned) README subtitle, form, video close | E-005 (21/21 loops, max 2 s) and E-004 (ack + retry unit-tested). Qualifier for copy: testnet, ERC-20, and retry not yet observed on-chain | qualified: say "on testnet" until mainnet | 2026-12-02 |
+| C-1 | Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have. | site h1, repo description, (planned) README subtitle, form, video close | E-005 (21/21 Base Sepolia loops, max 2 s) and E-004 (ack + retry unit-tested). E-006 (retry observed on-chain), E-007 (Unichain). Qualifier for copy: testnet | qualified: say "on testnet" until mainnet | 2026-12-02 |
 
 ## Proofs
 | # | Date | Claim | Proof | Commit |
@@ -14,6 +14,8 @@ Every public claim, and the proof behind it. Proofs are append-only. Claims are 
 | E-003 | 2026-12-02 | Product contracts: a real loop on Base Sepolia + Lasna. Approve [0xcd33762e…](https://sepolia.basescan.org/tx/0xcd33762e5eaf5f9dfe51f9aa464b7805f3f2db6000a62530c19b5aabcf8c37db) → pull [0x40540e7c…](https://sepolia.basescan.org/tx/0x40540e7c5d8992f9946b0290e6668ccefb977cc2347f53aee0bbdab35ccd00d9) → Lasna reaction [0x263f4e96…](https://lasna.reactscan.net/tx/0x263f4e9652d10064fe078793aec16d4540c845edec575f4c75ba550e64ce8afc) → revoke at the wallet [0x5d8baafb…](https://sepolia.basescan.org/tx/0x5d8baafb194f69cdcbf78027d5ace49843b22df080b7a74c64fd32d9422af377) → acknowledgement [0x1c4a98a7…](https://lasna.reactscan.net/tx/0x1c4a98a7815b9d47620909562f17b54746f31a6b72d8aaed66a4e14d8a9cdcc1). Pull → revoke: 6 blocks, 1 s on Base Sepolia's clock; allowance after: 0. Real second pull mined and **reverted** (status 0): [0xdbac600d…](https://sepolia.basescan.org/tx/0xdbac600d84368c33e5a71e524015014b717383ea751bc0d1fc928b651fe937fa) | `docs/evidence/E-003/` (6 receipts + deployments.json) · `docs/evidence/loops.jsonl` · re-run: `python3 -I contracts/script/loop.py 1 --second-pull` | fc051cb |
 | E-004 | 2026-12-02 | 31 contract tests pass, including every delegate guard (non-proxy caller, foreign reactive contract, no-code token, zero addresses), duplicate logs, ERC-721-shaped logs, retry, abandon after 6 attempts, both chains, and an end-to-end loop through a real 7702-delegated wallet. `forge lint --deny warnings` is clean | `cd contracts && forge test` | fc051cb |
 | E-005 | 2026-12-02 | 21 measured loops: 21/21 allowances ended at 0; pull → revoke median 6 blocks / 1 s, max 9 blocks / 2 s (Base Sepolia's clock); every loop acknowledged on Lasna; both real second pulls reverted | `docs/evidence/E-005-latency.md` · `docs/evidence/loops.jsonl` | (this commit) |
+| E-006 | 2026-12-02 | Retry on-chain: attempt 1 delivery failed at the proxy (`CallbackFailure`), no acknowledgement, Cron retry (attempt 2) landed the revoke 28 s after the pull, acknowledged on Lasna | `docs/evidence/E-006-retry.md` · `docs/evidence/E-006/` | (this commit) |
+| E-007 | 2026-12-02 | Unichain Sepolia: 11/11 loops revoked, median 2 blocks / 2 s, max 3 s; real second pull reverted | `docs/evidence/E-007-unichain.md` | (this commit) |
 
 ### E-001 output
 ~~~text

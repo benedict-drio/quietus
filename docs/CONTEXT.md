@@ -27,7 +27,10 @@ Mainnets and testnets cannot be mixed in one reactive loop (docs: origins-and-de
 | QuietusReactive (watches Base Sepolia + Unichain Sepolia) | Lasna | `0x536b25cbcaC6f9CE68a8c6698df61D2903049B83` |
 | QuietusDelegate | Base Sepolia | `0x4b4416284Cb2375600EbAAf9B4Deb59826929eDC` |
 | QuietusTestToken (QTT, anyone can mint) | Base Sepolia | `0x27EC1F49c5caC95D97155F6e5B5Eb441b87a0fCB` |
-| Protected wallet (7702-delegated to QuietusDelegate) | Base Sepolia | `0x00f231E4F01F782F3aeE42bba286952D9228139D` |
+| QuietusSlowRevokeToken (QSLOW, refuses a zero-approval for 8 s after a pull; retry proof only) | Base Sepolia | `0xFc8F4a20E1F2c769e6b9B7a2676511f8c6B6c94B` |
+| QuietusDelegate | Unichain Sepolia | `0x47d474BcAD99862662a4d52a964828506D662556` (the same address as the spike's Lasna contract: same deployer, same nonce, different chain) |
+| QuietusTestToken (QTT) | Unichain Sepolia | `0x237d4bC4c4f212f95f7d09f5Ba7299777e92d3a5` |
+| Protected wallet (7702-delegated to QuietusDelegate) | Base Sepolia + Unichain Sepolia | `0x00f231E4F01F782F3aeE42bba286952D9228139D` |
 
 QuietusDelegate `Revoked(address,address)` topic0: `0xc336937d058cc0fc95b7491390ffcf122da8cf400512d9714a76f644aa8955b7`.
 
@@ -56,6 +59,8 @@ QuietusDelegate `Revoked(address,address)` topic0: `0xc336937d058cc0fc95b7491390
 - Reaction cost is about 0.016 lREACT (MCP `get_rc_health`). One spike callback cost about 0.00000066 ETH from reserves.
 
 ## Traps
+- Unichain Sepolia's public RPC is load-balanced: right after a tx, a node can answer "nonce too low" or report stale code. deploy.sh retries sends and re-reads code; it refuses to record an empty value.
+- Unichain Sepolia L1StandardBridge (on Sepolia): `0xea58fcA6849d79EAd1f26608855c2D6407d54Ce2`, from the superchain-registry (`superchain/configs/sepolia/unichain.toml`); `version()` 2.8.2. 0.1 ETH arrived within minutes.
 - Pinned libraries (git submodules in contracts/lib): reactive-lib-omni v0.1.0 (3ade0dc), OpenZeppelin v5.7.0, forge-std v1.17.0. The local CI clones with `submodule update --init --recursive`.
 - forge-lint inline suppressions apply to the line where a finding starts: build multi-line arguments in a local first, so the call is one line.
 - `forge create` treats every value after `--constructor-args` as an argument: put it **last**, or it swallows `--rpc-url` and silently falls back to localhost.

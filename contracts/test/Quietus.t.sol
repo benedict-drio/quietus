@@ -11,6 +11,7 @@ import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import {ERC1155} from "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
 import {QuietusReactive} from "../src/QuietusReactive.sol";
 import {QuietusDelegate} from "../src/QuietusDelegate.sol";
+import {QuietusSlowRevokeToken} from "../src/demo/TestToken.sol";
 
 /// Stands in for the Reactive system contract at 0x8888…8888 and records what the RC asks for.
 contract MockSystem {
@@ -417,6 +418,25 @@ contract QuietusTest is Test {
         assertEq(rc.pendingCount(), 0);
         assertFalse(rc.cronSubscribed());
         assertEq(sys.unsubCount(), 1);
+    }
+
+    function test_slowRevokeToken_firstDeliveryFailsRetryLands() public {
+        QuietusSlowRevokeToken slow = new QuietusSlowRevokeToken();
+        slow.mint(wallet.addr, 100e18);
+        vm.prank(wallet.addr);
+        slow.approve(spender, 50e18);
+        _react(_log(BASE_SEPOLIA, APPROVAL_T0, address(slow), wallet.addr, spender, 50e18));
+        vm.prank(spender);
+        slow.transferFrom(wallet.addr, spender, 1e18);
+        _react(_log(BASE_SEPOLIA, TRANSFER_T0, address(slow), wallet.addr, spender, 1e18));
+
+        assertFalse(_deliver(0), "first delivery fails inside the refusal window");
+        assertEq(slow.allowance(wallet.addr, spender), 49e18);
+
+        vm.warp(vm.getBlockTimestamp() + rc.RETRY_AFTER());
+        _cron();
+        assertTrue(_deliver(1), "the Cron retry lands once the window has passed");
+        assertEq(slow.allowance(wallet.addr, spender), 0);
     }
 
     // ------------------------------------------------------------ the delegate (runs as the wallet)

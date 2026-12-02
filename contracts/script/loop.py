@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run real approve -> pull -> revoke loops against the deployed contracts and record each one.
 
-    python3 -I contracts/script/loop.py [count] [--second-pull] [--chain base|unichain]
+    python3 -I contracts/script/loop.py [count] [--second-pull] [--chain base|unichain] [--token <address>]
 
 Per loop: the wallet approves the spender, the spender pulls 10 tokens, and we wait for the
 wallet's own Revoked event (the callback ordered by QuietusReactive on Lasna) and for the
@@ -43,7 +43,9 @@ _arg = sys.argv[sys.argv.index("--chain") + 1] if "--chain" in sys.argv else "ba
 CHAIN, CHAIN_NAME, BASE, _prefix = CHAINS[_arg]  # BASE = the destination chain's RPC
 LASNA = ENV["LASNA_RPC"]
 WALLET, SPENDER = DEPLOY["wallet"], ENV["SPENDER_ADDR"]
-TOKEN, RC = DEPLOY[_prefix + "TestErc20"], DEPLOY["reactive"]
+TOKEN = sys.argv[sys.argv.index("--token") + 1] if "--token" in sys.argv else DEPLOY[_prefix + "TestErc20"]
+RC = DEPLOY["reactive"]
+PROXY = DEPLOY[_prefix + "CallbackProxy"]
 
 
 def rpc(url, method, params):
@@ -107,6 +109,7 @@ def topic(sig):
 REVOKED = topic("Revoked(address,address)")
 REQUESTED = topic("RevokeRequested(uint256,address,address,address,uint256,uint8)")
 DISCHARGED = topic("Discharged(uint256,address,address,uint256)")
+CALLBACK_FAILURE = topic("CallbackFailure(address,bytes)")
 pad = lambda a: "0x" + a.lower().replace("0x", "").rjust(64, "0")
 
 
@@ -143,8 +146,16 @@ def one_loop(second_pull):
     req = wait("RevokeRequested on Lasna", requested, timeout=60)
     dis = wait("Discharged on Lasna", lambda: next((l for l in lasna_logs(DISCHARGED, int(req["blockNumber"], 16)) if l["topics"][3] == pad(SPENDER)), None), timeout=60)
 
+    # Every request Lasna made for this outflow (attempt 1, and any Cron retries), and any delivery
+    # that failed at the destination proxy before the revoke landed.
+    attempts = [l for l in lasna_logs(REQUESTED, lasna_start) if int(l["data"][2 + 64 : 2 + 128], 16) == int(pull["transactionHash"], 16)]
+    failures = rpc(BASE, "eth_getLogs", [{"address": PROXY, "topics": [CALLBACK_FAILURE, pad(WALLET)], "fromBlock": hex(pull_block), "toBlock": hex(revoke_block)}])
+
     rec = {
         "chain": CHAIN_NAME,
+        "erc20": TOKEN,
+        "requests": [{"lasnaTx": l["transactionHash"], "attempt": int(l["data"][2 + 128 : 2 + 192], 16)} for l in attempts],
+        "failedDeliveries": [f["transactionHash"] for f in failures],
         "approveTx": approve["transactionHash"],
         "approveBlock": int(approve["blockNumber"], 16),
         "pullTx": pull["transactionHash"],
