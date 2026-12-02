@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-02 ~14:45 UTC_
+_Last verified: 2026-12-02 ~20:50 UTC at 2c69997_
 
 **Thesis:** Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
-**Milestone:** M1 + M2 done; next M3 UI pass (due 2026-12-04 12:53 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** a second cold judge on the deployed M3 build, then close M3; then M4 (README proof, film)
+**Milestone:** M4 Proof surface: README done, first-screen wallet check and parchment sheets live; the film is left · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
+**Next action:** script the film (`/hackathon runofshow`) for the user's approval, then build it; re-run keyboard/zoom checks on the new controls
 **Blocked on:** nothing
 
 ## Works (verified this session)

@@ -59,6 +59,9 @@ QuietusDelegate `Revoked(address,address)` topic0: `0xc336937d058cc0fc95b7491390
 - Reaction cost is about 0.016 lREACT (MCP `get_rc_health`). One spike callback cost about 0.00000066 ETH from reserves.
 
 ## Traps
+- Blockscout's public API (approvals index, D-012) returns 429 past about 10 requests a second per IP; repeated local testing can lock your IP out for a while. readApprovals backs off and caches a failed read for 30 s only.
+- Next 16 cache lifetimes: `stale` under 30 s, `revalidate` 0, or `expire` under 5 min leave the prerender, and a page whose first screen reads them fails `next build` unless the read sits in Suspense. Use a custom profile (stale 30, revalidate 30, expire 600) for "retry soon".
+- Next's build cache can keep serving old CSS after edits (Tailwind loader): `rm -rf .next` before a build you're verifying. Also check nothing else is listening on the port (`lsof -ti :3302`) before trusting a local screenshot.
 - Unichain Sepolia's public RPC is load-balanced: right after a tx, a node can answer "nonce too low" or report stale code. deploy.sh retries sends and re-reads code; it refuses to record an empty value.
 - Unichain Sepolia L1StandardBridge (on Sepolia): `0xea58fcA6849d79EAd1f26608855c2D6407d54Ce2`, from the superchain-registry (`superchain/configs/sepolia/unichain.toml`); `version()` 2.8.2. 0.1 ETH arrived within minutes.
 - Pinned libraries (git submodules in contracts/lib): reactive-lib-omni v0.1.0 (3ade0dc), OpenZeppelin v5.7.0, forge-std v1.17.0. The local CI clones with `submodule update --init --recursive`.
