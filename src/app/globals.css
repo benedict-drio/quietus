@@ -2127,18 +2127,29 @@ main > section,
   text-align: start;
   background: transparent;
   border: 1px solid var(--rule);
-  border-inline-start: 3px solid var(--rule);
   border-radius: 2px;
   color: var(--parchment);
   font: inherit;
   cursor: pointer;
   transition: background-color 160ms ease, transform 140ms var(--ease-out);
 }
-.example[data-tone="armed"] {
-  border-inline-start-color: var(--parchment);
-}
 .example[data-tone="open"] {
-  border-inline-start-color: var(--in-force);
+  border-color: color-mix(in oklch, var(--in-force) 55%, var(--rule));
+}
+/* State is marked like a seal on a docket: a small round mark before the label. */
+.example-label::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-inline-end: 0.5em;
+  border-radius: 50%;
+  vertical-align: 0.05em;
+  background: var(--parchment);
+}
+.example[data-tone="open"] .example-label::before {
+  background: var(--in-force);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--in-force) 30%, transparent);
 }
 @media (hover: hover) and (pointer: fine) {
   .example:hover {

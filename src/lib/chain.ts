@@ -559,8 +559,16 @@ type BlockscoutLog = { address: string; topics: (string | null)[]; data: string;
 async function indexApprovalLogs(chain: ChainKey, owner: Address): Promise<BlockscoutLog[]> {
   const topic1 = `0x${owner.slice(2).toLowerCase().padStart(64, "0")}`;
   const url = `${BLOCKSCOUT[chain]}/api?module=logs&action=getLogs&fromBlock=0&toBlock=latest&topic0=${APPROVAL_T0}&topic1=${topic1}&topic0_1_opr=and`;
-  const res = await fetch(url, { headers: { "user-agent": "quietus" } });
-  if (!res.ok) throw new Error(`index answered ${res.status}`);
+  // Blockscout allows about 10 requests a second per IP; back off and retry on 429.
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    res = await fetch(url, { headers: { "user-agent": "quietus" } });
+    if (res.status !== 429) break;
+    const reset = Number(res.headers.get("x-ratelimit-reset"));
+    const waitMs = Number.isFinite(reset) && reset > 0 ? Math.min(reset > 1e6 ? reset - Date.now() : reset, 4000) : 0;
+    await new Promise((r) => setTimeout(r, Math.max(waitMs, 600 * 2 ** attempt)));
+  }
+  if (!res || !res.ok) throw new Error(`index answered ${res?.status ?? "nothing"}`);
   const body = (await res.json()) as { status: string; message: string; result: BlockscoutLog[] | string };
   if (!Array.isArray(body.result)) {
     if (/no (records|logs) found/i.test(body.message)) return [];
@@ -628,10 +636,15 @@ async function chainApprovals(chain: ChainKey, owner: Address): Promise<ChainApp
 
 export async function readApprovals(address: Address): Promise<ApprovalsView> {
   "use cache";
-  cacheLife("minutes");
   const chains = Object.keys(CHAINS) as ChainKey[];
   const [armed, ...perChain] = await Promise.all([readArmed(address), ...chains.map((c) => chainApprovals(c, address))]);
   const known = (c: ChainKey, d: Address | null) => !!d && d.toLowerCase() === ADDRESSES.delegate[c].toLowerCase();
+  // A clean read is kept for minutes; a partial one only for seconds, so a rate-limited moment
+  // doesn't stay on the page. (One cacheLife call per invocation, chosen by outcome.)
+  // Not "seconds": short-lived caches leave the prerender. Revalidate after 30 s instead (stale under 30 s also leaves it), so the
+  // next request after a rate-limited moment reads again, while the page stays prerenderable.
+  if (perChain.some((c) => c.error)) cacheLife({ stale: 30, revalidate: 30, expire: 600 });
+  else cacheLife("minutes");
   return {
     address,
     armed: Object.fromEntries(

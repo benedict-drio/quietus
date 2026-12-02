@@ -12,14 +12,19 @@ import site from "@/lib/site.json";
 function summarize(v: ApprovalsView | null): Pick<Preview, "summary" | "tone"> {
   if (!v) return { summary: "couldn't be read just now", tone: "unknown" };
   const chains = Object.keys(v.chains) as ChainKey[];
-  const standing = chains.flatMap((c) => v.chains[c].standing);
-  if (chains.some((c) => v.chains[c].error)) return { summary: "partly unreadable just now", tone: "unknown" };
+  // Armed status comes from each chain's code (an RPC read), so it's known even when the index isn't.
   const armed = chains.every((c) => v.armed[c].quietus);
+  const read = chains.filter((c) => !v.chains[c].error);
+  const unread = chains.filter((c) => v.chains[c].error);
+  const status = armed ? "Armed" : "Not armed";
+  if (!read.length) return { summary: `${status} · approvals unreadable just now`, tone: armed ? "armed" : "unknown" };
+  const standing = read.flatMap((c) => v.chains[c].standing);
   const what =
     standing.length === 1
       ? `${standing[0].unlimited ? "unlimited" : amount(standing[0].allowance, standing[0].token.decimals)} ${standing[0].token.symbol} still standing`
       : `${standing.length} standing`;
-  return { summary: `${armed ? "Armed" : "Not armed"} · ${what}`, tone: armed && standing.length === 0 ? "armed" : "open" };
+  const partial = unread.length ? ` (${unread.map((c) => CHAINS[c].name).join(", ")} unread)` : "";
+  return { summary: `${status} · ${what}${partial}`, tone: armed && standing.length === 0 ? "armed" : "open" };
 }
 
 export default async function Home() {
