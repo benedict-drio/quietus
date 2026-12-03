@@ -49,6 +49,8 @@ Everything below is live on testnet. Click it.
 
 **Tests:** 32 Foundry tests, including every guard on the delegate, duplicate and ERC-721-shaped logs, the retry and give-up paths, both chains, and an end-to-end loop through a real EIP-7702-delegated wallet. `forge lint --deny warnings` is clean ([E-004](docs/EVIDENCE.md)).
 
+**CI:** GitHub Actions won't start jobs on this account (a billing lock: the runs end in 3 s with no steps), so the red ✗ on recent commits means the jobs never ran, not that a check failed. The same gate as [`ci.yml`](.github/workflows/ci.yml) runs locally on a fresh clone of the committed code with `npm run ci:local` ([`scripts/ci-local.sh`](scripts/ci-local.sh)): lint with zero warnings, typecheck, build, `forge fmt --check`, `forge lint --deny warnings`, `forge build`, `forge test`, and gitleaks over the full history.
+
 Every transaction cited here also has a saved receipt in [`docs/evidence/`](docs/evidence/), in case a testnet explorer goes away.
 
 ### Verify without trusting this README
