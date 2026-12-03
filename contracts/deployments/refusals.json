@@ -16,6 +16,10 @@
     {
       "chain": "base-sepolia",
       "tx": "0x27ab2447bcba1cabc8487fb7ec58c8e210583819ea20767282ff8cd4f6f971d1"
+    },
+    {
+      "chain": "base-sepolia",
+      "tx": "0x3f129728c1a89e8d23b1a444e746f48ecf200ed58829f0d956a0f67fd13e518d"
     }
   ]
 }
