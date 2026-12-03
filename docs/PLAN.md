@@ -35,7 +35,7 @@ Work resumed 2026-12-02 08:07 UTC, earlier than the paused single-day plan assum
 - [x] M2: ack + Cron retry proven on-chain (E-006); Unichain Sepolia live (E-007); ≥20 measured loops (E-005); real reverted second pull (E-003, E-005). The reversal beat is on screen: the record ends in the reverted second pull (E-008)
 - M3: UI pass. Done 2026-12-02: impeccable critique + polish, motion pass, a11y (keyboard, accessibility tree, 200% zoom, 320/1920), all ten cold-judge fixes, ui-audit with no FAIL lines. Open: a masked first-screen comparison and a second cold judge after deploy
 - [x] M4: README proof (0fdfc37); first-screen wallet check and parchment sheets (b0cd88c); film 2:20, cold judge 8/10 film, 4/5 craft (internal/film/film/quietus-master.mp4, no GitHub link)
-- M5: flip the repo public (D-005), then submit
+- [x] M5: repo public (D-005); submitted on DoraHacks with the thesis, contract addresses, loop hashes and video; `submission` tag on 668a078
 
 ## Cut list
 - ERC-721 / ERC-1155 operator approvals (`setApprovalForAll`): out of the claim (D-002); stretch only.

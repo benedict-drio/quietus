@@ -1,0 +1,115 @@
+1
+00:00:00,267 --> 00:00:03,567
+You let an app take a hundred tokens, and it takes ten.
+
+2
+00:00:03,567 --> 00:00:06,833
+On one wallet, ninety are still there for the taking.
+
+3
+00:00:06,833 --> 00:00:08,967
+On the other, nothing.
+
+4
+00:00:09,567 --> 00:00:10,600
+Quietus.
+
+5
+00:00:10,600 --> 00:00:16,100
+Every ERC-20 approval ends within seconds of its first use.
+
+6
+00:00:16,667 --> 00:00:18,533
+Anyone can check a wallet.
+
+7
+00:00:20,433 --> 00:00:22,267
+This one never armed Quietus.
+
+8
+00:00:22,267 --> 00:00:27,000
+The approval is still standing, long after the swap it was for.
+
+9
+00:00:27,000 --> 00:00:28,133
+This one did.
+
+10
+00:00:28,133 --> 00:00:29,867
+Nothing is standing.
+
+11
+00:00:32,000 --> 00:00:38,500
+An ordinary wallet, delegated once: EIP-7702.
+
+12
+00:00:41,300 --> 00:00:46,100
+Here's a real approval, and its first use, on Base Sepolia.
+
+13
+00:00:48,000 --> 00:00:52,367
+Reactive Network sees the transfer, and orders the revoke.
+
+14
+00:00:52,367 --> 00:00:54,600
+The wallet carries it out itself.
+
+15
+00:00:54,600 --> 00:00:56,533
+The allowance is zero.
+
+16
+00:00:56,533 --> 00:01:03,633
+Every step is on chain: Lasna saw the transfer, the wallet revoked, Lasna got the receipt.
+
+17
+00:01:10,733 --> 00:01:12,500
+The spender tries again.
+
+18
+00:01:15,333 --> 00:01:17,733
+The chain refuses it.
+
+19
+00:01:21,700 --> 00:01:27,900
+Your wallet delegates to a tiny contract that can only set its own allowances to zero.
+
+20
+00:01:27,900 --> 00:01:34,367
+A reactive contract on Lasna watches its approvals and outflows, on any token.
+
+21
+00:01:34,367 --> 00:01:38,467
+Without Reactive, you'd need a bot holding authority over your wallet.
+
+22
+00:01:38,467 --> 00:01:40,667
+That's the risk this removes.
+
+23
+00:01:42,767 --> 00:01:48,333
+Reactive doesn't retry a failed callback, so Quietus waits for the wallet's own receipt.
+
+24
+00:01:48,333 --> 00:01:51,533
+No receipt, and it orders the revoke again.
+
+25
+00:01:54,700 --> 00:01:58,533
+Every delivered revoke landed within a second or two.
+
+26
+00:01:58,633 --> 00:01:59,900
+Anyone can check it.
+
+27
+00:01:59,900 --> 00:02:01,533
+No keys needed.
+
+28
+00:02:05,700 --> 00:02:08,433
+Testnet only, and not audited.
+
+29
+00:02:08,433 --> 00:02:17,533
+Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.

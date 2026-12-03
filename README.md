@@ -6,7 +6,7 @@
 
 ### Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
 
-**[Live page](https://quietus-tau.vercel.app)** · **[Demo video (2:20)](https://youtu.be/voKDJJx7Cf4)** · **[The data, as JSON](https://quietus-tau.vercel.app/ledger.json)** · **[Check a wallet](https://quietus-tau.vercel.app/approvals.json?address=0xDEDF02d0D1E36De456eb3ca0B0d91DeE6557B1Fc)** · **[Proof](#proof-nothing-here-is-a-mockup)** · **[Verify it yourself](#verify-without-trusting-this-readme)** · **[How it works](#how-it-works)** · **[Arm your wallet](#arm-your-wallet)** · **[Limits](#limits)**
+**[Live page](https://quietus-tau.vercel.app)** · **[Demo video (2:20)](https://youtu.be/voKDJJx7Cf4)** ([captions](docs/film/quietus.srt)) · **[The data, as JSON](https://quietus-tau.vercel.app/ledger.json)** · **[Check a wallet](https://quietus-tau.vercel.app/approvals.json?address=0xDEDF02d0D1E36De456eb3ca0B0d91DeE6557B1Fc)** · **[Proof](#proof-nothing-here-is-a-mockup)** · **[Verify it yourself](#verify-without-trusting-this-readme)** · **[How it works](#how-it-works)** · **[Arm your wallet](#arm-your-wallet)** · **[Limits](#limits)**
 
 Reactive Omni Buildathon · track **Set It and Forget It** · testnet: Reactive Lasna with Base Sepolia and Unichain Sepolia.
 
@@ -20,6 +20,12 @@ Approvals outlive their purpose. You approve a router to swap once, and it can s
 - **A revoke bot** needs a key with authority over your wallet, on a server you trust to stay up and stay honest. That's the very exposure you were trying to remove.
 
 Quietus closes the approval itself, within seconds of its first use, from inside your own wallet. Nobody holds a key on your behalf; the only watcher is a contract on Reactive Network that can do nothing but ask your wallet to zero an allowance.
+
+## Who it's for
+
+- **Anyone who uses apps from a hot wallet.** Every swap, bridge or mint can leave an approval behind, often unlimited. If that spender contract is later upgraded, compromised or simply forgotten, the approval still works. Quietus ends each approval once it has done its job, with nothing to remember and no extra transaction to sign.
+- **Agent wallets.** Software that approves and spends tokens unattended (trading agents, payment bots) leaves approvals behind with nobody watching. With Quietus, the cleanup is built into the wallet the agent already holds, and it needs no extra key.
+- **Wallet teams adding EIP-7702 features.** The delegate is one small contract with one function, so a wallet could offer "end approvals after first use" as a setting instead of sending users to a revoke tool.
 
 ## Proof: nothing here is a mockup
 
@@ -138,7 +144,7 @@ Quietus isn't a service you sign up for. Each wallet gets its own QuietusReactiv
 
 ## The judging criteria
 
-**Execution: "Does it run? We want to see the reactive transactions and the callbacks they trigger on-chain."** Yes: 32 loops across two chains, every reactive transaction and callback linked above and on the page, plus a retry and two reverted second pulls ([E-005](docs/evidence/E-005-latency.md), [E-006](docs/evidence/E-006-retry.md), [E-007](docs/evidence/E-007-unichain.md)).
+**Execution: "Does it run? We want to see the reactive transactions and the callbacks they trigger on-chain."** Yes: 35 loops across two chains, every reactive transaction and callback linked above and on the page, plus a retry and two reverted second pulls ([E-005](docs/evidence/E-005-latency.md), [E-006](docs/evidence/E-006-retry.md), [E-007](docs/evidence/E-007-unichain.md)).
 
 **Integration: "Does the reactive contract do real work, or is it bolted on?"** The subscription is the product. It watches one wallet's approvals and outflows across every token contract on two chains, orders the revoke, and subscribes to the wallet's own acknowledgement so it can retry on Cron. Without it, a bot holding authority over your wallet comes back.
 
@@ -154,6 +160,15 @@ Quietus isn't a service you sign up for. Each wallet gets its own QuietusReactiv
 - **Until the revoke lands, the approval stands.** That's typically a second or two, so a spender could pull again inside that window.
 - **It runs while it's funded:** QuietusReactive pays for reactions in REACT, and the wallet's callback reserve pays for revokes on each chain. The page shows both.
 - **Each wallet needs its own deploy;** there's no shared service.
+
+## What's next
+
+These are plans, not features. Nothing below is built yet.
+
+1. **Arm in one step.** Replace the deploy script with a factory that deploys a wallet's QuietusReactive and delegates and funds them from a single signature on the page.
+2. **Spenders you trust.** A short allow-list of spenders whose approvals are left standing, for tokens you trade constantly, so active traders don't re-approve before every swap.
+3. **NFT operator approvals.** Extend the same loop to `setApprovalForAll`, ending an operator's approval when an ERC-721 or ERC-1155 leaves the wallet.
+4. **Mainnet, after an audit.** The delegate runs as the user's wallet, so it gets an external audit before it goes anywhere near real funds. Then it ships on the chains Reactive mainnet serves.
 
 ## Repo
 
