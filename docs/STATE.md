@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-12-02 ~20:50 UTC at 2c69997_
+_Last verified: 2026-12-03 ~07:45 UTC_
 
 **Thesis:** Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
-**Milestone:** M4 Proof surface: README done, first-screen wallet check and parchment sheets live; the film is left · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** after the 01:00 (UTC+1) usage reset on 2026-12-03: script the film with `/hackathon runofshow` for the user's approval, then build it. Film requirements from the user: better than the reference films; **the video must not show the GitHub link anywhere, including the end card**; under 3 minutes; its own form, not another entry’s. Also re-run keyboard/zoom checks on the new address field
+**Milestone:** M4 done (README, page, film). Next: M5 submission · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
+**Next action:** the user reviews the film (internal/film/film/quietus-master.mp4, 2:20) and uploads it unlisted with quietus.srt; then M5: flip the repo public (D-005), tag `submission`, fill internal/SUBMISSION.md's two Benedict fields, preflight from a phone, submit on DoraHacks
 **Blocked on:** nothing
 
 ## Works (verified this session)
