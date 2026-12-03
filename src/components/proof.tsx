@@ -22,7 +22,7 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"
 
 export function Tx({ step, label, logs }: { step: Pick<Step, "chain" | "tx">; label?: string; logs?: boolean }) {
   return (
-    <a className="tx typed" href={`${txUrl(step)}${logs ? "#eventlog" : ""}`} target="_blank" rel="noopener noreferrer">
+    <a className="tx typed" href={`${txUrl(step)}${logs ? "?tab=logs" : ""}`} target="_blank" rel="noopener noreferrer">
       {label ?? shortHash(step.tx)}
       {logs && <span className="tx-logs">logs</span>}
       <span className="sr-only">

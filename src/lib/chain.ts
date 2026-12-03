@@ -29,8 +29,8 @@ import refusalsFile from "../../contracts/deployments/refusals.json";
 export type ChainKey = "base-sepolia" | "unichain-sepolia";
 
 export const CHAINS: Record<ChainKey, { id: number; name: string; explorer: string; blockSeconds: number }> = {
-  "base-sepolia": { id: 84532, name: "Base Sepolia", explorer: "https://sepolia.basescan.org", blockSeconds: 0.2 },
-  "unichain-sepolia": { id: 1301, name: "Unichain Sepolia", explorer: "https://sepolia.uniscan.xyz", blockSeconds: 1 },
+  "base-sepolia": { id: 84532, name: "Base Sepolia", explorer: "https://base-sepolia.blockscout.com", blockSeconds: 0.2 },
+  "unichain-sepolia": { id: 1301, name: "Unichain Sepolia", explorer: "https://unichain-sepolia.blockscout.com", blockSeconds: 1 },
 };
 export const LASNA = { id: 5318007, name: "Reactive Lasna", explorer: "https://lasna.reactscan.net" };
 

@@ -5,8 +5,8 @@ Verified facts about everything this project depends on. Each entry says how it 
 | Name | Kind | ID | Endpoint (env var) | Explorer | Verified |
 |---|---|---|---|---|---|
 | Reactive Lasna | Reactive testnet | 5318007 | `LASNA_RPC` = https://lasna-rpc.rnk.dev/ | https://lasna.reactscan.net | `eth_chainId` = 0x512577, 2026-11-30 |
-| Base Sepolia | origin + destination | 84532 | `BASE_SEPOLIA_RPC` = https://sepolia.base.org | https://sepolia.basescan.org | used for E-001, 2026-11-30 |
-| Unichain Sepolia | origin + destination | 1301 | `UNICHAIN_SEPOLIA_RPC` = https://sepolia.unichain.org | https://sepolia.uniscan.xyz | type-4 tx estimated (46,382 gas), 2026-11-30 |
+| Base Sepolia | origin + destination | 84532 | `BASE_SEPOLIA_RPC` = https://sepolia.base.org | https://base-sepolia.blockscout.com | used for E-001, 2026-11-30 |
+| Unichain Sepolia | origin + destination | 1301 | `UNICHAIN_SEPOLIA_RPC` = https://sepolia.unichain.org | https://unichain-sepolia.blockscout.com | type-4 tx estimated (46,382 gas), 2026-11-30 |
 | Ethereum Sepolia | funding only | 11155111 | `SEPOLIA_RPC` | https://sepolia.etherscan.io | `cast chain-id`, 2026-11-30 |
 
 Mainnets and testnets cannot be mixed in one reactive loop (docs: origins-and-destinations).
