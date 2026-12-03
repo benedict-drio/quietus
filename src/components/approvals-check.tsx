@@ -20,7 +20,7 @@ type Standing = {
 type View = {
   address: string;
   armed: Record<ChainKey, { delegated: boolean; delegate: string | null; quietus: boolean }>;
-  chains: Record<ChainKey, { standing: Standing[]; ended: number; pairs: number; readBlock: number; error?: string }>;
+  chains: Record<ChainKey, { standing: Standing[]; ended: number; pairs: number; readBlock: number; source?: "index" | "known"; error?: string }>;
   readAt: string;
 };
 export type Preview = { address: string; label: string; summary: string; tone: "armed" | "open" | "unknown" };
@@ -170,7 +170,10 @@ export function ApprovalsCheck({ previews, explorers }: { previews: Preview[]; e
               </p>
             ))}
             <p className="result-source">
-              Found via Blockscout&rsquo;s index · allowances read from chain at{" "}
+              {chains.every((c) => view.chains[c].source === "known")
+                ? "This demo wallet's token and spender pairs, from the project's deployment record"
+                : "Found via Blockscout\u2019s index"}{" "}
+              · allowances read from chain at{" "}
               {chains.map((c, i) => (
                 <span key={c}>
                   {i > 0 && ", "}

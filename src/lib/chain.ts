@@ -235,7 +235,9 @@ const DETAIL_LIMIT = 60;
 
 export async function readLedger(): Promise<Ledger> {
   "use cache";
-  cacheLife("minutes");
+  // Revalidate after 15 s so a new discharge reaches the page quickly; stale stays at 30 s so the
+  // page is still prerendered (shorter stale values leave the prerender).
+  cacheLife({ stale: 30, revalidate: 15, expire: 3600 });
 
   const [lasnaHead, baseHead, uniHead] = await Promise.all([
     lasna.getBlockNumber(),
@@ -545,6 +547,9 @@ export type ChainApprovals = {
   readBlock: number;
   /** Set when the index or chain couldn't be read; the list is then incomplete. */
   error?: string;
+  /** "index": pairs found via Blockscout. "known": a demo wallet's own pairs, from this project's
+   *  deployment record. Either way every allowance is a chain read. */
+  source: "index" | "known";
 };
 
 export type ApprovalsView = {
@@ -585,10 +590,52 @@ async function tokenInfo(chain: ChainKey, address: Address): Promise<Token> {
   return { address, symbol, decimals: Number(decimals) };
 }
 
-async function chainApprovals(chain: ChainKey, owner: Address): Promise<ChainApprovals> {
+type KnownPair = { token: Address; grantTx?: Hash };
+
+/** The demo wallets' own (token, spender) pairs, from the deployment record, so the page's
+ *  examples never depend on the index. */
+function knownPairs(owner: Address): Record<ChainKey, KnownPair[]> | null {
+  const o = owner.toLowerCase();
+  if (o === ADDRESSES.wallet.toLowerCase()) {
+    return {
+      "base-sepolia": [D.baseSepoliaTestErc20, D.baseSepoliaSlowRevokeErc20].filter(Boolean).map((t) => ({ token: t as Address })),
+      "unichain-sepolia": [D.unichainSepoliaTestErc20].filter(Boolean).map((t) => ({ token: t as Address })),
+    };
+  }
+  if (ADDRESSES.controlWallet && o === ADDRESSES.controlWallet.toLowerCase()) {
+    return {
+      "base-sepolia": [{ token: D.baseSepoliaTestErc20 as Address, grantTx: D.controlApproveTx as Hash }],
+      "unichain-sepolia": [],
+    };
+  }
+  return null;
+}
+
+async function knownLogs(chain: ChainKey, owner: Address, pairs: KnownPair[]): Promise<BlockscoutLog[]> {
+  const pad = (a: string) => `0x${a.slice(2).toLowerCase().padStart(64, "0")}`;
+  return Promise.all(
+    pairs.map(async (p) => {
+      const r = p.grantTx ? await receiptOf(chain, p.grantTx) : null;
+      return {
+        address: p.token,
+        topics: [APPROVAL_T0, pad(owner), pad(D.demoSpender)],
+        data: "0x",
+        blockNumber: r ? `0x${r.blockNumber.toString(16)}` : "0x0",
+        logIndex: "0x0",
+        transactionHash: p.grantTx ?? "0x",
+      };
+    }),
+  );
+}
+
+async function chainApprovals(chain: ChainKey, owner: Address, known?: KnownPair[]): Promise<ChainApprovals> {
   let readBlock = 0;
+  const source = known ? "known" : "index";
   try {
-    const [logs, head] = await Promise.all([indexApprovalLogs(chain, owner), firstAnswer(chain, (c) => c.getBlockNumber())]);
+    const [logs, head] = await Promise.all([
+      known ? knownLogs(chain, owner, known) : indexApprovalLogs(chain, owner),
+      firstAnswer(chain, (c) => c.getBlockNumber()),
+    ]);
     readBlock = Number(head);
     // ERC-20 Approval has three topics; ERC-721's has a fourth (tokenId), so it's skipped.
     const latest = new Map<string, BlockscoutLog>();
@@ -627,17 +674,19 @@ async function chainApprovals(chain: ChainKey, owner: Address): Promise<ChainApp
       ended: ok.length - standingRaw.length,
       pairs: pairs.length,
       readBlock,
+      source,
       ...(ok.length < pairs.length ? { error: `${pairs.length - ok.length} allowance reads failed` } : {}),
     };
   } catch (e) {
-    return { standing: [], ended: 0, pairs: 0, readBlock, error: e instanceof Error ? e.message : "unreadable" };
+    return { standing: [], ended: 0, pairs: 0, readBlock, source, error: e instanceof Error ? e.message : "unreadable" };
   }
 }
 
 export async function readApprovals(address: Address): Promise<ApprovalsView> {
   "use cache";
   const chains = Object.keys(CHAINS) as ChainKey[];
-  const [armed, ...perChain] = await Promise.all([readArmed(address), ...chains.map((c) => chainApprovals(c, address))]);
+  const demoPairs = knownPairs(address);
+  const [armed, ...perChain] = await Promise.all([readArmed(address), ...chains.map((c) => chainApprovals(c, address, demoPairs?.[c]))]);
   const known = (c: ChainKey, d: Address | null) => !!d && d.toLowerCase() === ADDRESSES.delegate[c].toLowerCase();
   // A clean read is kept for minutes; a partial one only for seconds, so a rate-limited moment
   // doesn't stay on the page. (One cacheLife call per invocation, chosen by outcome.)

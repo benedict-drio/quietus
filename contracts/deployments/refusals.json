@@ -12,6 +12,10 @@
     {
       "chain": "unichain-sepolia",
       "tx": "0xc716d6eb520d8607a8f579fcc53607182189fc64f63827c25cf49df08fcb6ebb"
+    },
+    {
+      "chain": "base-sepolia",
+      "tx": "0x27ab2447bcba1cabc8487fb7ec58c8e210583819ea20767282ff8cd4f6f971d1"
     }
   ]
 }

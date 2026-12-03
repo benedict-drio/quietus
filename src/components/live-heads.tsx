@@ -12,6 +12,8 @@ type Heads = { lasna: number; "base-sepolia": number; "unichain-sepolia": number
 type Props = { heads: Heads; readAt: string; latestTx: string | null };
 
 const POLL_MS = 5000;
+/** Refresh attempts per new discharge: 24 × 5 s = two minutes. */
+const MAX_REFRESHES = 24;
 const STALE_S = 15;
 
 function ago(s: number) {
@@ -27,7 +29,11 @@ export function LiveHeads({ heads: initialHeads, readAt: initialReadAt, latestTx
   const [now, setNow] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [beat, setBeat] = useState(0);
+  // `latest` is the discharge the server-rendered page shows; `wanted` is a newer one the ledger
+  // reported. A refresh can come back with a cached page, so keep refreshing until they match.
   const latest = useRef(latestTx);
+  const wanted = useRef<string | null>(null);
+  const refreshes = useRef(0);
   const lastRead = useRef(initialReadAt);
 
   useEffect(() => {
@@ -53,14 +59,21 @@ export function LiveHeads({ heads: initialHeads, readAt: initialReadAt, latestTx
           setReadAt(h.readAt);
           setBeat((b) => b + 1);
         }
+        // A newer discharge is known but the page still shows the old one: refresh again (every
+        // tick, for at most two minutes), until the server's cached read catches up.
+        if (wanted.current && wanted.current !== latest.current) {
+          if (refreshes.current++ < MAX_REFRESHES) startTransition(() => router.refresh());
+          return;
+        }
         if (ticks++ % 4 !== 0) return;
         const lr = await fetch("/ledger.json", { cache: "no-store" });
         if (!lr.ok) return;
         const j = (await lr.json()) as { latest: { acknowledged: { tx: string } } | null };
         if (!alive) return;
         const tx = j.latest?.acknowledged.tx ?? null;
-        if (tx && tx !== latest.current) {
-          latest.current = tx;
+        if (tx && tx !== latest.current && tx !== wanted.current) {
+          wanted.current = tx;
+          refreshes.current = 1;
           startTransition(() => router.refresh());
         }
       } catch {

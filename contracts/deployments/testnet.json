@@ -22,5 +22,6 @@
   "reactiveDeployBlock": "9760832",
   "controlWallet": "0xDEDF02d0D1E36De456eb3ca0B0d91DeE6557B1Fc",
   "controlApproveTx": "0x71c366afdd939294c74384bf8b5c4ff9f60ed1d76b1bf31fb7dcb5198debff4d",
-  "controlPullTx": "0xa3bdd00f8e81cd4e22a9a312fdee686fb7599bfdede2974891ff642e0a62f9dd"
+  "controlPullTx": "0xa3bdd00f8e81cd4e22a9a312fdee686fb7599bfdede2974891ff642e0a62f9dd",
+  "demoSpender": "0x57De59dB1Aca3d40620959F8A3C12C7544f9F3DA"
 }
