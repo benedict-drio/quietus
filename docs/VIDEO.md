@@ -6,7 +6,7 @@
 
 ## The form: a deed, from sealing to discharge
 
-The film isn't a page scrolling under subtitles, and it isn’t borrowed from another product film. It's drawn from Quietus's own world, the notary's desk:
+The film isn't a page scrolling under subtitles, and it isn't borrowed from another product film. It's drawn from Quietus's own world, the notary's desk:
 
 - **Chapters are the clauses of a deed.** Each opens on a parchment slip that slides onto the leather desk, with a section mark and a 3–5 word title in Libre Caslon ("§ 2 · A pull, in real time"). A small seal in the corner counts the clauses (I–VI).
 - **Transitions are the seal itself.** A clause closes when a wax seal presses down over the frame, and the next opens as it lifts. It's the same lit wax as the app, so the film and the product are one object.
