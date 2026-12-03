@@ -6,7 +6,7 @@
 
 ### Every ERC-20 approval your wallet signs ends within seconds of its first use, in the wallet you already have.
 
-**[Live page](https://quietus-tau.vercel.app)** · **[The data, as JSON](https://quietus-tau.vercel.app/ledger.json)** · **[Check a wallet](https://quietus-tau.vercel.app/approvals.json?address=0xDEDF02d0D1E36De456eb3ca0B0d91DeE6557B1Fc)** · **[Proof](#proof-nothing-here-is-a-mockup)** · **[Verify it yourself](#verify-without-trusting-this-readme)** · **[How it works](#how-it-works)** · **[Arm your wallet](#arm-your-wallet)** · **[Limits](#limits)**
+**[Live page](https://quietus-tau.vercel.app)** · **[Demo video (2:20)](https://youtu.be/voKDJJx7Cf4)** · **[The data, as JSON](https://quietus-tau.vercel.app/ledger.json)** · **[Check a wallet](https://quietus-tau.vercel.app/approvals.json?address=0xDEDF02d0D1E36De456eb3ca0B0d91DeE6557B1Fc)** · **[Proof](#proof-nothing-here-is-a-mockup)** · **[Verify it yourself](#verify-without-trusting-this-readme)** · **[How it works](#how-it-works)** · **[Arm your wallet](#arm-your-wallet)** · **[Limits](#limits)**
 
 Reactive Omni Buildathon · track **Set It and Forget It** · testnet: Reactive Lasna with Base Sepolia and Unichain Sepolia.
 
